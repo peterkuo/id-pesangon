@@ -1,0 +1,1641 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="ID Pesangon & UPMK Calc — Indonesia PP 35/2021 severance calculator (Uang Pesangon, UPMK, UPH, reason multiplier 0.5x-2x) and PP 68/2009 final PPh 21 tax.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ID Pesangon & UPMK Calc">
+  <meta property="og:description" content="Calculate Indonesia PP 35/2021 severance (Uang Pesangon, UPMK, UPH) and final PPh 21 tax 100% offline.">
+  <title>ID Pesangon &amp; UPMK Calc</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --upmk: #517d68;
+  --uph: #8d9f87;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head, .field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="taxed"] {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#netTotalValue {
+  font-size: clamp(1.9rem, 6.5vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.sub-metric {
+  font-size: 0.92rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.82rem }
+.danger-text { color: var(--danger) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pill-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pill-sm {
+  flex: 1 1 3.4rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.mult-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 4px;
+  min-height: 54px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong {
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg-btn small {
+  font-size: 0.7rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.seg-btn[aria-pressed="true"] small {
+  color: #e6eee9;
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 48px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.swatch-up { background: var(--accent) }
+.swatch-upmk { background: var(--upmk) }
+.swatch-uph { background: var(--uph) }
+.swatch-tax { background: var(--danger) }
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#breakdownSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.tax-table-wrap {
+  display: grid;
+  gap: 6px;
+}
+
+.sub-title {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.tax-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.tax-table th, .tax-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+
+.tax-table th {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.tax-table .num-col {
+  text-align: end;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .mult-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .mult-grid .seg-btn:last-child { grid-column: span 2 }
+  .num-grid { grid-template-columns: 1fr }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: .75rem;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">ID Pesangon &amp; UPMK Calc</strong>
+          <span class="region-badge" data-text="regionBadge">ID Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Est. Net Take-Home (after PPh 21)</span>
+        <span id="statusPill" class="status-pill" data-status="zero">0% PPh 21</span>
+      </div>
+      <div class="hero-metric">
+        <output id="netTotalValue" dir="ltr">Rp 0</output>
+        <span id="heroSubMetric" class="sub-metric" dir="ltr"></span>
+      </div>
+      <div class="hero-foot">
+        <span class="muted" data-text="taxTotalLabel">Final PPh 21 Tax</span>
+        <strong id="taxTotalValue" class="num" dir="ltr">Rp 0</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <div class="field-head">
+          <label for="wage" class="label" data-text="wageLabel">Monthly wage (Base + Fixed Allowance, IDR)</label>
+          <small id="wageDisplay" class="muted num" dir="ltr"></small>
+        </div>
+        <div class="stepper">
+          <button id="wageDown" type="button" aria-label="-500,000">−500k</button>
+          <input id="wage" type="number" inputmode="numeric" min="0" max="1000000000" step="100000" value="8000000">
+          <button id="wageUp" type="button" aria-label="+500,000">+500k</button>
+        </div>
+        <div class="pill-row" role="group" aria-label="Wage presets">
+          <button type="button" class="pill-sm" data-wage="5000000">5M</button>
+          <button type="button" class="pill-sm" data-wage="8000000">8M</button>
+          <button type="button" class="pill-sm" data-wage="12000000">12M</button>
+          <button type="button" class="pill-sm" data-wage="20000000">20M</button>
+          <button type="button" class="pill-sm" data-wage="35000000">35M</button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="tenureYears" class="label" data-text="tenureYearsLabel">Tenure — Years</label>
+          <div class="stepper">
+            <button id="yearsDown" type="button" aria-label="-1 year">−1</button>
+            <input id="tenureYears" type="number" inputmode="numeric" min="0" max="50" step="1" value="6">
+            <button id="yearsUp" type="button" aria-label="+1 year">+1</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="tenureMonths" class="label" data-text="tenureMonthsLabel">Tenure — Extra months</label>
+          <div class="stepper">
+            <button id="monthsDown" type="button" aria-label="-1 month">−1</button>
+            <input id="tenureMonths" type="number" inputmode="numeric" min="0" max="11" step="1" value="0">
+            <button id="monthsUp" type="button" aria-label="+1 month">+1</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <span class="label" data-text="reasonLabel">PHK Reason Multiplier (PP 35/2021)</span>
+          <small id="tierSummary" class="muted num" dir="ltr"></small>
+        </div>
+        <div class="mult-grid" role="group">
+          <button type="button" class="seg-btn" data-mult="0.5">
+            <strong>0.5×</strong>
+            <small data-text="mult050">Loss / Bankruptcy / SP3</small>
+          </button>
+          <button type="button" class="seg-btn" data-mult="0.75">
+            <strong>0.75×</strong>
+            <small data-text="mult075">Force Majeure (Open)</small>
+          </button>
+          <button type="button" class="seg-btn" data-mult="1">
+            <strong>1×</strong>
+            <small data-text="mult100">Efficiency / Merger</small>
+          </button>
+          <button type="button" class="seg-btn" data-mult="1.75">
+            <strong>1.75×</strong>
+            <small data-text="mult175">Retirement (Pensiun)</small>
+          </button>
+          <button type="button" class="seg-btn" data-mult="2">
+            <strong>2×</strong>
+            <small data-text="mult200">Illness &gt;12m / Death</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="leaveDays" class="label" data-text="leaveDaysLabel">UPH — Unused annual leave (days)</label>
+          <div class="stepper">
+            <button id="leaveDown" type="button" aria-label="-1 day">−1</button>
+            <input id="leaveDays" type="number" inputmode="numeric" min="0" max="60" step="1" value="6">
+            <button id="leaveUp" type="button" aria-label="+1 day">+1</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="otherUph" class="label" data-text="otherUphLabel">UPH — Other rights (IDR)</label>
+          <div class="stepper">
+            <button id="uphDown" type="button" aria-label="-500,000">−500k</button>
+            <input id="otherUph" type="number" inputmode="numeric" min="0" max="1000000000" step="100000" value="0">
+            <button id="uphUp" type="button" aria-label="+500,000">+500k</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Gross Breakdown &amp; Final PPh 21</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-up"></i><span data-text="legendUp">Pesangon</span></span>
+          <span class="leg-item"><i class="swatch swatch-upmk"></i><span data-text="legendUpmk">UPMK</span></span>
+          <span class="leg-item"><i class="swatch swatch-uph"></i><span data-text="legendUph">UPH</span></span>
+          <span class="leg-item"><i class="swatch swatch-tax"></i><span data-text="legendTax">PPh 21</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="breakdownSvg" viewBox="0 0 640 86" role="img" aria-label="Severance breakdown chart"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdUp">Uang Pesangon (UP)</span>
+          <strong id="bdUp" class="num" dir="ltr">Rp 0</strong>
+          <small id="bdUpSub" class="muted num" dir="ltr"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdUpmk">Service Award (UPMK)</span>
+          <strong id="bdUpmk" class="num" dir="ltr">Rp 0</strong>
+          <small id="bdUpmkSub" class="muted num" dir="ltr"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdUph">Rights Comp. (UPH)</span>
+          <strong id="bdUph" class="num" dir="ltr">Rp 0</strong>
+          <small id="bdUphSub" class="muted num" dir="ltr"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdTax">Final PPh 21</span>
+          <strong id="bdTax" class="num danger-text" dir="ltr">Rp 0</strong>
+          <small id="bdTaxSub" class="muted num" dir="ltr"></small>
+        </div>
+      </div>
+
+      <div class="tax-table-wrap">
+        <h3 class="sub-title" data-text="taxTableTitle">Final PPh 21 Brackets (PP 68/2009)</h3>
+        <table class="tax-table">
+          <thead>
+            <tr>
+              <th data-text="thTier">Gross Bracket</th>
+              <th class="num-col" data-text="thRate">Rate</th>
+              <th class="num-col" data-text="thTaxable">Taxable Slice</th>
+              <th class="num-col" data-text="thTax">Tax</th>
+            </tr>
+          </thead>
+          <tbody id="taxRows">
+            <tr>
+              <td data-text="tier1">≤ Rp 50M</td>
+              <td class="num-col num" dir="ltr">0%</td>
+              <td id="tSlice0" class="num-col num" dir="ltr">Rp 0</td>
+              <td id="tTax0" class="num-col num" dir="ltr">Rp 0</td>
+            </tr>
+            <tr>
+              <td data-text="tier2">Rp 50M – 100M</td>
+              <td class="num-col num" dir="ltr">5%</td>
+              <td id="tSlice1" class="num-col num" dir="ltr">Rp 0</td>
+              <td id="tTax1" class="num-col num" dir="ltr">Rp 0</td>
+            </tr>
+            <tr>
+              <td data-text="tier3">Rp 100M – 500M</td>
+              <td class="num-col num" dir="ltr">15%</td>
+              <td id="tSlice2" class="num-col num" dir="ltr">Rp 0</td>
+              <td id="tTax2" class="num-col num" dir="ltr">Rp 0</td>
+            </tr>
+            <tr>
+              <td data-text="tier4">&gt; Rp 500M</td>
+              <td class="num-col num" dir="ltr">25%</td>
+              <td id="tSlice3" class="num-col num" dir="ltr">Rp 0</td>
+              <td id="tTax3" class="num-col num" dir="ltr">Rp 0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" class="share-btn">
+      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/></svg>
+      <span data-text="share">Share</span>
+    </button>
+
+    <section class="help-section">
+      <h3 data-text="uphBasisHeading">UPH Leave Proration Basis</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-uph-days="21" data-text="uphBasis21">21 workdays / mo (5-day week)</button>
+        <button type="button" class="rule-btn" data-uph-days="25" data-text="uphBasis25">25 workdays / mo (6-day week)</button>
+      </div>
+      <p data-text="uphBasisNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Legal Basis</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=id-pesangon&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class ID-only tool: supports Bahasa Indonesia (id) + English (en), fallback to English.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "ID Pesangon & UPMK Calc",
+    "regionBadge": "ID Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "heroLabel": "Est. Net Take-Home (after PPh 21)",
+    "taxTotalLabel": "Final PPh 21 Tax",
+    "statusZeroTax": "0% PPh 21 (≤ Rp 50M)",
+    "statusTaxed": "Progressive Final PPh 21",
+    "wageLabel": "Monthly wage (Base + Fixed Allowance, IDR)",
+    "tenureYearsLabel": "Tenure — Years",
+    "tenureMonthsLabel": "Tenure — Extra months",
+    "reasonLabel": "PHK Reason Multiplier (PP 35/2021)",
+    "mult050": "Loss / Bankruptcy / SP3",
+    "mult075": "Force Majeure (Open)",
+    "mult100": "Efficiency / Merger",
+    "mult175": "Retirement (Pensiun)",
+    "mult200": "Illness >12m / Death",
+    "leaveDaysLabel": "UPH — Unused annual leave (days)",
+    "otherUphLabel": "UPH — Other rights (IDR)",
+    "chartTitle": "Gross Breakdown & Final PPh 21",
+    "legendUp": "Pesangon",
+    "legendUpmk": "UPMK",
+    "legendUph": "UPH",
+    "legendTax": "PPh 21",
+    "bdUp": "Uang Pesangon (UP)",
+    "bdUpmk": "Service Award (UPMK)",
+    "bdUph": "Rights Comp. (UPH)",
+    "bdTax": "Final PPh 21",
+    "taxTableTitle": "Final PPh 21 Brackets (PP 68/2009)",
+    "thTier": "Gross Bracket",
+    "thRate": "Rate",
+    "thTaxable": "Taxable Slice",
+    "thTax": "Tax",
+    "tier1": "≤ Rp 50M",
+    "tier2": "Rp 50M – 100M",
+    "tier3": "Rp 100M – 500M",
+    "tier4": "> Rp 500M",
+    "copySummary": "Copy summary",
+    "copied": "Summary copied",
+    "reset": "Reset",
+    "resetDone": "Reset to defaults",
+    "undo": "Undo",
+    "restored": "Previous values restored",
+    "disclaimerShort": "For local estimation reference only — not official legal, tax, or HR advice. Based on Indonesia PP 35/2021 & PP 68/2009 (2025–2026).",
+    "uphBasisHeading": "UPH Leave Proration Basis",
+    "uphBasis21": "21 workdays / mo (5-day week)",
+    "uphBasis25": "25 workdays / mo (6-day week)",
+    "uphBasisNote": "Unused annual leave under Pasal 40(4) is prorated by dividing monthly wage by 21 (5-day week) or 25 (6-day week).",
+    "regionHeading": "Applicable Region & Legal Basis",
+    "regionNotice": "Designed strictly for Indonesia (ID) labor law (PKWTT permanent employees under PP 35/2021 & PP 68/2009, 2025–2026). Lump-sum severance paid within 2 calendar years uses Final PPh 21 without PTKP deduction. PKWT fixed-term contracts follow separate compensation rules. For local estimation reference only — not official legal, tax, or financial advice.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "appTitle": "Kalkulator Pesangon & UPMK",
+    "regionBadge": "Khusus ID",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan & Aturan",
+    "close": "Tutup",
+    "share": "Bagikan",
+    "shareCopied": "Tautan disalin.",
+    "shareFailed": "Tidak dapat membagikan atau menyalin tautan.",
+    "heroLabel": "Perkiraan Terima Bersih (setelah PPh 21)",
+    "taxTotalLabel": "Pajak PPh 21 Final",
+    "statusZeroTax": "PPh 21 0% (≤ Rp 50 jt)",
+    "statusTaxed": "PPh 21 Final Progresif",
+    "wageLabel": "Upah bulanan (Gaji Pokok + Tunjangan Tetap, Rp)",
+    "tenureYearsLabel": "Masa kerja — Tahun",
+    "tenureMonthsLabel": "Masa kerja — Sisa bulan",
+    "reasonLabel": "Pengali Alasan PHK (PP 35/2021)",
+    "mult050": "Rugi / Pailit / SP3",
+    "mult075": "Force Majeure (Buka)",
+    "mult100": "Efisiensi / Merger",
+    "mult175": "Pensiun",
+    "mult200": "Sakit >12 bln / Wafat",
+    "leaveDaysLabel": "UPH — Sisa cuti tahunan (hari)",
+    "otherUphLabel": "UPH — Penggantian hak lain (Rp)",
+    "chartTitle": "Rincian Bruto & PPh 21 Final",
+    "legendUp": "Pesangon",
+    "legendUpmk": "UPMK",
+    "legendUph": "UPH",
+    "legendTax": "PPh 21",
+    "bdUp": "Uang Pesangon (UP)",
+    "bdUpmk": "Penghargaan (UPMK)",
+    "bdUph": "Penggantian Hak (UPH)",
+    "bdTax": "PPh 21 Final",
+    "taxTableTitle": "Lapisan Tarif PPh 21 Final (PP 68/2009)",
+    "thTier": "Lapisan Bruto",
+    "thRate": "Tarif",
+    "thTaxable": "Bagian Kena Pajak",
+    "thTax": "Pajak",
+    "tier1": "≤ Rp 50 jt",
+    "tier2": "Rp 50 jt – 100 jt",
+    "tier3": "Rp 100 jt – 500 jt",
+    "tier4": "> Rp 500 jt",
+    "copySummary": "Salin ringkasan",
+    "copied": "Ringkasan disalin",
+    "reset": "Reset",
+    "resetDone": "Dikembalikan ke awal",
+    "undo": "Urungkan",
+    "restored": "Nilai sebelumnya dipulihkan",
+    "disclaimerShort": "Hanya untuk estimasi lokal — bukan nasihat hukum, pajak, atau HR resmi. Mengacu pada PP 35/2021 & PP 68/2009 (2025–2026).",
+    "uphBasisHeading": "Dasar Hitung Sisa Cuti UPH",
+    "uphBasis21": "21 hari kerja / bln (5 hari/mgg)",
+    "uphBasis25": "25 hari kerja / bln (6 hari/mgg)",
+    "uphBasisNote": "Sisa cuti tahunan sesuai Pasal 40(4) dihitung dengan membagi upah bulanan dengan 21 (sistem 5 hari kerja) atau 25 (sistem 6 hari kerja).",
+    "regionHeading": "Wilayah Berlaku & Dasar Hukum",
+    "regionNotice": "Dirancang khusus untuk hukum ketenagakerjaan Indonesia (ID) bagi pekerja tetap (PKWTT) berdasarkan PP 35/2021 & PP 68/2009 (2025–2026). Pesangon sekaligus dalam maksimal 2 tahun kalender dikenai PPh 21 Final tanpa pengurang PTKP. Pekerja kontrak (PKWT) mengikuti aturan uang kompensasi tersendiri. Hanya untuk referensi estimasi lokal — bukan nasihat hukum, pajak, atau keuangan resmi.",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah, atau unduh berkas HTML-nya. Aplikasi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Sambungkan ke internet lalu buka ulang riwayat versi untuk mencoba lagi.",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮ lalu pilih Instal atau Tambahkan ke layar utama. Ikuti petunjuknya.",
+    "download": "Unduh HTML luring",
+    "browserUpdates": "Browser Anda memeriksa pembaruan saat membuka halaman ini.",
+    "updates": "Untuk memperbarui aplikasi terinstal ini, pilih “Periksa pembaruan dan instal”. Versi baru berlaku saat Anda membukanya lagi.",
+    "downloadHelp": "Simpan versi saat ini sebagai berkas HTML luring. Tindakan ini tidak memperbarui aplikasi terinstal. Unduh lagi untuk versi yang lebih baru.",
+    "fixedVersion": "Berkas HTML ini tidak pernah memperbarui diri, bahkan saat daring. Unduh lagi untuk versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika alat kecil ini membantu hari Anda, semoga Taiwan terasa sedikit lebih dekat di hati Anda.",
+    "moreApps": "Aplikasi lainnya oleh TaiOne ↗",
+    "moreAppsAria": "Aplikasi lainnya oleh TaiOne (terbuka di tab baru)",
+    "feedback": "Laporkan masalah / saran / permintaan",
+    "checkUpdate": "Periksa pembaruan dan instal",
+    "checking": "Memeriksa…",
+    "latest": "Sudah versi terbaru.",
+    "updated": "Pembaruan tersimpan. Berlaku saat Anda membuka ulang aplikasi.",
+    "updateFailed": "Pembaruan gagal. Coba lagi saat daring."
+  }
+};
+
+function matchLanguage(code) {
+  if (!code) return null;
+  const tag = String(code).trim().toLowerCase().replaceAll('_', '-');
+  if (tag === 'id' || tag.startsWith('id-') || tag === 'in' || tag.startsWith('in-')) return 'id';
+  if (tag === 'en' || tag.startsWith('en-')) return 'en';
+  return null;
+}
+
+function detectLanguage(list, fallback) {
+  const first = Array.isArray(list) ? list[0] : list;
+  const primary = first || fallback;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { messages, matchLanguage, detectLanguage };
+}
+</script>
+<script>
+'use strict';
+
+// Indonesia Labor Law Severance Calculator Engine
+// Based on PP 35/2021 (Pasal 40 & Pasal 41-57) and PP 68/2009 (Final PPh 21 on Severance).
+// All monetary values are in IDR (Indonesian Rupiah).
+
+const REASON_MULTIPLIERS = [0.5, 0.75, 1, 1.75, 2];
+
+const PPH21_BRACKETS = [
+  { min: 0, max: 50000000, rate: 0 },
+  { min: 50000000, max: 100000000, rate: 0.05 },
+  { min: 100000000, max: 500000000, rate: 0.15 },
+  { min: 500000000, max: Infinity, rate: 0.25 }
+];
+
+function clampNumber(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeConfig(input = {}) {
+  const monthlyWage = Math.round(clampNumber(input.monthlyWage, 0, 1000000000, 8000000));
+  const tenureYears = Math.round(clampNumber(input.tenureYears, 0, 50, 6));
+  const tenureMonths = Math.round(clampNumber(input.tenureMonths, 0, 11, 0));
+  const rawMult = Number(input.multiplier);
+  const multiplier = REASON_MULTIPLIERS.includes(rawMult) ? rawMult : 1;
+  const leaveDays = Math.round(clampNumber(input.leaveDays, 0, 60, 6));
+  const uphWorkdays = Number(input.uphWorkdays) === 25 ? 25 : 21;
+  const otherUph = Math.round(clampNumber(input.otherUph, 0, 1000000000, 0));
+  return {
+    monthlyWage,
+    tenureYears,
+    tenureMonths,
+    multiplier,
+    leaveDays,
+    uphWorkdays,
+    otherUph
+  };
+}
+
+// PP 35/2021 Pasal 40 ayat (2): Uang Pesangon (UP) base months (1 to 9 months).
+function getUpBaseMonths(tenureYears, tenureMonths = 0) {
+  const totalMonths = Math.max(0, Math.round(tenureYears) * 12 + Math.round(tenureMonths));
+  const completedYears = Math.floor(totalMonths / 12);
+  if (completedYears < 1) return 1;
+  if (completedYears >= 8) return 9;
+  return completedYears + 1;
+}
+
+// PP 35/2021 Pasal 40 ayat (3): Uang Penghargaan Masa Kerja (UPMK) base months (0, or 2 to 10 months).
+function getUpmkBaseMonths(tenureYears, tenureMonths = 0) {
+  const totalMonths = Math.max(0, Math.round(tenureYears) * 12 + Math.round(tenureMonths));
+  const completedYears = Math.floor(totalMonths / 12);
+  if (completedYears < 3) return 0;
+  if (completedYears < 6) return 2;
+  if (completedYears < 9) return 3;
+  if (completedYears < 12) return 4;
+  if (completedYears < 15) return 5;
+  if (completedYears < 18) return 6;
+  if (completedYears < 21) return 7;
+  if (completedYears < 24) return 8;
+  return 10;
+}
+
+// PP 68/2009: Progressive Final PPh 21 for lump-sum severance (paid within 2 calendar years, no PTKP).
+function computeFinalPPh21(grossAmount) {
+  const gross = Math.max(0, Math.round(Number(grossAmount) || 0));
+  let totalTax = 0;
+  const brackets = PPH21_BRACKETS.map(b => {
+    const cap = b.max === Infinity ? Infinity : b.max - b.min;
+    const taxable = Math.max(0, Math.min(gross - b.min, cap));
+    const tax = Math.round(taxable * b.rate);
+    totalTax += tax;
+    return {
+      min: b.min,
+      max: b.max,
+      rate: b.rate,
+      taxable,
+      tax
+    };
+  });
+  const effectiveRate = gross > 0 ? totalTax / gross : 0;
+  return {
+    gross,
+    totalTax,
+    effectiveRate,
+    brackets
+  };
+}
+
+function computeSeverance(input = {}) {
+  const cfg = normalizeConfig(input);
+  const upBaseMonths = getUpBaseMonths(cfg.tenureYears, cfg.tenureMonths);
+  const upmkBaseMonths = getUpmkBaseMonths(cfg.tenureYears, cfg.tenureMonths);
+  const upEffectiveMonths = upBaseMonths * cfg.multiplier;
+
+  const uangPesangon = Math.round(cfg.monthlyWage * upEffectiveMonths);
+  const upmk = Math.round(cfg.monthlyWage * upmkBaseMonths);
+  const leaveComp = Math.round(cfg.monthlyWage * (cfg.leaveDays / cfg.uphWorkdays));
+  const uph = leaveComp + cfg.otherUph;
+
+  const grossTotal = uangPesangon + upmk + uph;
+  const pph21 = computeFinalPPh21(grossTotal);
+  const netTotal = Math.max(0, grossTotal - pph21.totalTax);
+
+  return {
+    config: cfg,
+    upBaseMonths,
+    upmkBaseMonths,
+    upEffectiveMonths,
+    uangPesangon,
+    upmk,
+    leaveComp,
+    uph,
+    grossTotal,
+    pph21,
+    netTotal
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    REASON_MULTIPLIERS,
+    PPH21_BRACKETS,
+    normalizeConfig,
+    getUpBaseMonths,
+    getUpmkBaseMonths,
+    computeFinalPPh21,
+    computeSeverance
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'id-pesangon.language';
+const stateKey = 'id-pesangon.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  monthlyWage: 8000000,
+  tenureYears: 6,
+  tenureMonths: 0,
+  multiplier: 1,
+  leaveDays: 6,
+  uphWorkdays: 21,
+  otherUph: 0
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatIDR(amount) {
+  return 'Rp ' + Math.round(amount).toLocaleString('id-ID');
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'id-pesangon', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const code = currentLang();
+    const t = messages[code];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderChart(res) {
+  const svg = el('breakdownSvg');
+  if (!svg) return;
+  const W = 640;
+  const H = 86;
+  const padX = 12;
+  const barW = W - padX * 2;
+  const nodes = [];
+  const total = Math.max(1, res.grossTotal);
+
+  // Top bar: Gross composition (Pesangon + UPMK + UPH)
+  const upW = (res.uangPesangon / total) * barW;
+  const upmkW = (res.upmk / total) * barW;
+  const uphW = Math.max(0, barW - upW - upmkW);
+  const topY = 14;
+  const barH = 24;
+
+  nodes.push(svgEl('rect', { x: padX, y: topY, width: barW, height: barH, rx: 6, fill: '#e2e0d5' }));
+  if (res.grossTotal > 0) {
+    let cx = padX;
+    if (upW > 0.5) {
+      nodes.push(svgEl('rect', { x: cx, y: topY, width: upW, height: barH, rx: 4, fill: '#2f5746' }));
+      cx += upW;
+    }
+    if (upmkW > 0.5) {
+      nodes.push(svgEl('rect', { x: cx, y: topY, width: upmkW, height: barH, rx: 2, fill: '#517d68' }));
+      cx += upmkW;
+    }
+    if (uphW > 0.5) {
+      nodes.push(svgEl('rect', { x: cx, y: topY, width: uphW, height: barH, rx: 4, fill: '#8d9f87' }));
+    }
+  }
+
+  // Bottom bar: Net Take-Home vs Final PPh 21
+  const botY = 48;
+  const netW = res.grossTotal > 0 ? (res.netTotal / total) * barW : 0;
+  const taxW = res.grossTotal > 0 ? Math.max(0, barW - netW) : 0;
+  nodes.push(svgEl('rect', { x: padX, y: botY, width: barW, height: barH, rx: 6, fill: '#e2e0d5' }));
+  if (netW > 0.5) {
+    nodes.push(svgEl('rect', { x: padX, y: botY, width: netW, height: barH, rx: 4, fill: '#2f5746', 'fill-opacity': 0.85 }));
+  }
+  if (taxW > 0.5) {
+    nodes.push(svgEl('rect', { x: padX + netW, y: botY, width: taxW, height: barH, rx: 4, fill: '#a63429' }));
+  }
+
+  // Labels inside bars when wide enough
+  const netPct = res.grossTotal > 0 ? ((res.netTotal / res.grossTotal) * 100).toFixed(1) : '100.0';
+  const taxPct = res.grossTotal > 0 ? ((res.pph21.totalTax / res.grossTotal) * 100).toFixed(1) : '0.0';
+  nodes.push(svgEl('text', {
+    x: padX + 8, y: topY + 16, fill: res.grossTotal > 0 ? '#fffef9' : '#5b665e',
+    'font-size': 11.5, 'font-weight': 600
+  }, `Gross: ${formatIDR(res.grossTotal)}`));
+
+  nodes.push(svgEl('text', {
+    x: padX + 8, y: botY + 16, fill: netW > 130 ? '#fffef9' : '#252f28',
+    'font-size': 11.5, 'font-weight': 600
+  }, `Net: ${netPct}% · PPh 21: ${taxPct}%`));
+
+  svg.replaceChildren(...nodes);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = computeSeverance(state);
+
+  // Sync form inputs cleanly without stomping active focus
+  const wageInput = el('wage');
+  if (document.activeElement !== wageInput) wageInput.value = String(state.monthlyWage);
+  el('wageDisplay').textContent = formatIDR(state.monthlyWage);
+
+  const yearsInput = el('tenureYears');
+  if (document.activeElement !== yearsInput) yearsInput.value = String(state.tenureYears);
+  const monthsInput = el('tenureMonths');
+  if (document.activeElement !== monthsInput) monthsInput.value = String(state.tenureMonths);
+
+  const leaveInput = el('leaveDays');
+  if (document.activeElement !== leaveInput) leaveInput.value = String(state.leaveDays);
+  const otherUphInput = el('otherUph');
+  if (document.activeElement !== otherUphInput) otherUphInput.value = String(state.otherUph);
+
+  for (const btn of document.querySelectorAll('.pill-sm[data-wage]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.wage) === state.monthlyWage));
+  }
+  for (const btn of document.querySelectorAll('.seg-btn[data-mult]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.mult) === state.multiplier));
+  }
+  for (const btn of document.querySelectorAll('.rule-btn[data-uph-days]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.uphDays) === state.uphWorkdays));
+  }
+
+  // Hero card
+  el('netTotalValue').textContent = formatIDR(res.netTotal);
+  const effPct = (res.pph21.effectiveRate * 100).toFixed(2);
+  el('heroSubMetric').textContent =
+    `Gross ${formatIDR(res.grossTotal)} · ${res.upEffectiveMonths}× UP + ${res.upmkBaseMonths}× UPMK`;
+  el('taxTotalValue').textContent = `${formatIDR(res.pph21.totalTax)} (${effPct}%)`;
+
+  const statusPill = el('statusPill');
+  if (res.pph21.totalTax === 0) {
+    statusPill.dataset.status = 'zero';
+    statusPill.textContent = t.statusZeroTax;
+  } else {
+    statusPill.dataset.status = 'taxed';
+    statusPill.textContent = t.statusTaxed;
+  }
+
+  el('tierSummary').textContent =
+    `UP: ${res.upBaseMonths}×${state.multiplier}=${res.upEffectiveMonths} mo · UPMK: ${res.upmkBaseMonths} mo`;
+
+  // Breakdown cells
+  el('bdUp').textContent = formatIDR(res.uangPesangon);
+  el('bdUpSub').textContent = `${res.upBaseMonths} mo × ${state.multiplier}×`;
+
+  el('bdUpmk').textContent = formatIDR(res.upmk);
+  el('bdUpmkSub').textContent = res.upmkBaseMonths > 0 ? `${res.upmkBaseMonths} mo (1×)` : '< 3 yr (0 mo)';
+
+  el('bdUph').textContent = formatIDR(res.uph);
+  el('bdUphSub').textContent = `${state.leaveDays}/${state.uphWorkdays} mo + ${formatIDR(state.otherUph)}`;
+
+  el('bdTax').textContent = formatIDR(res.pph21.totalTax);
+  el('bdTaxSub').textContent = `${effPct}% eff.`;
+
+  // Tax brackets
+  res.pph21.brackets.forEach((b, idx) => {
+    el('tSlice' + idx).textContent = formatIDR(b.taxable);
+    el('tTax' + idx).textContent = formatIDR(b.tax);
+  });
+
+  renderChart(res);
+}
+
+function updateState(patch) {
+  state = normalizeConfig({ ...state, ...patch });
+  saveState();
+  render();
+}
+
+// Event bindings
+el('wage').addEventListener('input', () => {
+  const val = Number(el('wage').value);
+  if (Number.isFinite(val)) updateState({ monthlyWage: val });
+});
+el('wageDown').onclick = () => updateState({ monthlyWage: Math.max(0, state.monthlyWage - 500000) });
+el('wageUp').onclick = () => updateState({ monthlyWage: state.monthlyWage + 500000 });
+
+for (const btn of document.querySelectorAll('.pill-sm[data-wage]')) {
+  btn.onclick = () => updateState({ monthlyWage: Number(btn.dataset.wage) });
+}
+
+el('tenureYears').addEventListener('input', () => {
+  const val = Number(el('tenureYears').value);
+  if (Number.isFinite(val)) updateState({ tenureYears: val });
+});
+el('yearsDown').onclick = () => updateState({ tenureYears: Math.max(0, state.tenureYears - 1) });
+el('yearsUp').onclick = () => updateState({ tenureYears: Math.min(50, state.tenureYears + 1) });
+
+el('tenureMonths').addEventListener('input', () => {
+  const val = Number(el('tenureMonths').value);
+  if (Number.isFinite(val)) updateState({ tenureMonths: val });
+});
+el('monthsDown').onclick = () => {
+  if (state.tenureMonths > 0) updateState({ tenureMonths: state.tenureMonths - 1 });
+  else if (state.tenureYears > 0) updateState({ tenureYears: state.tenureYears - 1, tenureMonths: 11 });
+};
+el('monthsUp').onclick = () => {
+  if (state.tenureMonths < 11) updateState({ tenureMonths: state.tenureMonths + 1 });
+  else if (state.tenureYears < 50) updateState({ tenureYears: state.tenureYears + 1, tenureMonths: 0 });
+};
+
+for (const btn of document.querySelectorAll('.seg-btn[data-mult]')) {
+  btn.onclick = () => updateState({ multiplier: Number(btn.dataset.mult) });
+}
+
+el('leaveDays').addEventListener('input', () => {
+  const val = Number(el('leaveDays').value);
+  if (Number.isFinite(val)) updateState({ leaveDays: val });
+});
+el('leaveDown').onclick = () => updateState({ leaveDays: Math.max(0, state.leaveDays - 1) });
+el('leaveUp').onclick = () => updateState({ leaveDays: Math.min(60, state.leaveDays + 1) });
+
+el('otherUph').addEventListener('input', () => {
+  const val = Number(el('otherUph').value);
+  if (Number.isFinite(val)) updateState({ otherUph: val });
+});
+el('uphDown').onclick = () => updateState({ otherUph: Math.max(0, state.otherUph - 500000) });
+el('uphUp').onclick = () => updateState({ otherUph: state.otherUph + 500000 });
+
+for (const btn of document.querySelectorAll('.rule-btn[data-uph-days]')) {
+  btn.onclick = () => updateState({ uphWorkdays: Number(btn.dataset.uphDays) });
+}
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const res = computeSeverance(state);
+  const text = [
+    `${t.appTitle} (${RELEASE})`,
+    `Wage: ${formatIDR(state.monthlyWage)} | Tenure: ${state.tenureYears}y ${state.tenureMonths}m | Reason: ${state.multiplier}x`,
+    `UP: ${formatIDR(res.uangPesangon)} (${res.upEffectiveMonths} mo)`,
+    `UPMK: ${formatIDR(res.upmk)} (${res.upmkBaseMonths} mo)`,
+    `UPH: ${formatIDR(res.uph)} (${state.leaveDays}/${state.uphWorkdays} mo + ${formatIDR(state.otherUph)})`,
+    `Gross: ${formatIDR(res.grossTotal)}`,
+    `Final PPh 21: ${formatIDR(res.pph21.totalTax)}`,
+    `Net Take-Home: ${formatIDR(res.netTotal)}`
+  ].join('\n');
+
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+      return;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    document.execCommand('copy');
+    area.remove();
+    showToast(t.copied);
+  } catch {
+    showToast(t.shareFailed);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  updateState(DEFAULT_STATE);
+  showToast(messages[currentLang()].resetDone, { canUndo: true, durationMs: 3600 });
+};
+
+el('undoBtn').onclick = () => {
+  if (!lastUndoSnapshot) return;
+  const restore = lastUndoSnapshot;
+  lastUndoSnapshot = null;
+  updateState(restore);
+  showToast(messages[currentLang()].restored);
+};
+
+translate();
+</script>
+</body>
+</html>
