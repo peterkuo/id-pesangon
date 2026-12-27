@@ -371,8 +371,9 @@ test('preview server serves only explicit public files', () => {
 test('archived copies stay isolated from live pages and never run trackers', () => {
   const file = read('offline.html');
   const license = read('LICENSE');
-  const archived = fixedHTML(file, 'v001', license);
-  assert.match(archived, /archive:id-pesangon:v001:/);
+  const release = read('version.js').trim().match(/^const RELEASE = '(v\d+)';$/)[1];
+  const archived = fixedHTML(file, release, license);
+  assert.match(archived, new RegExp(`archive:id-pesangon:${release}:`));
   assert.match(archived, /Content-Security-Policy/);
   assert.doesNotMatch(archived, /goatcounter/i);
 });

@@ -52,3 +52,7 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs id-pesangon
 - **正式網址**：https://peterkuo.github.io/id-pesangon/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs id-pesangon --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## Wave 3 CSS 回補（v002，2026-12-27）
+- 補齊全域 `[hidden] { display: none !important; }`（R105）及 `#toast:not(.show):not(:popover-open) { display: none; }`（R154），修正 `tools/verify.mjs` 寫死 `v001` 封存版號斷言改讀 `version.js`，升版 `v001 -> v002` 並重建 `offline.html`。
+- 驗證：`node --test tools/verify.mjs`、`stability-lint` 0 error、`stability-smoke` 8/8 PASS。
