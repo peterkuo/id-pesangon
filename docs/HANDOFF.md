@@ -44,3 +44,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs id-pesangon
 ## 已知限制與下一步
 - 本試算適用 PKWTT（正式無限期契約勞工）之 PP 35/2021 標準情境；PKWT 合約期滿補償金或企業內規優於法令之 Uang Pisah 另計。
 - 下一步：由「GH 發布員」單線執行建倉、推送、啟用 Pages 與投遞 `directory-queue`（標記 `data-region="ID"` 與 `Beta`）；轉正（移除 `Beta`）前再依規範執行 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T01:30:09.001Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/id-pesangon（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/id-pesangon/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs id-pesangon --sync --queue` 投遞至 `webApps` 待合批收錄。
