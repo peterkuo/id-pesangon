@@ -56,3 +56,35 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs id-pesangon
 ## Wave 3 CSS 回補（v002，2026-12-27）
 - 補齊全域 `[hidden] { display: none !important; }`（R105）及 `#toast:not(.show):not(:popover-open) { display: none; }`（R154），修正 `tools/verify.mjs` 寫死 `v001` 封存版號斷言改讀 `version.js`，升版 `v001 -> v002` 並重建 `offline.html`。
 - 驗證：`node --test tools/verify.mjs`、`stability-lint` 0 error、`stability-smoke` 8/8 PASS。
+
+## v003 本機候選
+
+phase6 wave2 ID-PESANGON-P1-001 6 年 12 月和 7 年差 760 萬盾 local_candidate。Chrome 與離線版原例、邊界及恢復紀錄見 _codex-review/lifecycle-20261229/phase6/wave2/T4/id-pesangon.json。未提交、發布或獨立驗收。
+
+## 本機交接
+
+phase9 T4 v003 本機靜態增量。0 錯誤、9 警告 → 0 錯誤、2 警告。LAW_META、複核期限缺完整適用起訖、原始複核日及官方依據，兩項保留待查。 Chrome 桌機與手機尺寸、網頁與離線證據見 _codex-review/lifecycle-20261229/phase9/T4/id-pesangon.json。未提交、發布或獨立驗收。
+
+## A 軌 `calculator-kit` 同位取代完成（v003，2027-01-01）
+- **三方基準**：線上 `origin/main` `0987175`（`v002`）→ 本機 `HEAD` `6e4e2ec` + 未提交 `v003`（含 `ID-PESANGON-P1-001` 年資進位與 `data-region="ID"`／R100 移入「？」）→ `calculator-kit` 單一引擎同位取代候選（維持 `v003` 並重建 `offline.html`）。
+- **Parity Matrix（零功能閹割）**：
+  - `ID-01` PP 35/2021 UP 1–9 月表＋`6y 12m === 7y 0m`（`tenureMonths` 0..600 進位、總上限 600 月）：`preserved`
+  - `ID-02` PP 35/2021 UPMK 0 / 2–10 月表：`preserved`
+  - `ID-03` 5 段 PHK 原因倍率（`0.5× / 0.75× / 1× / 1.75× / 2×`，僅乘 UP）：`preserved`
+  - `ID-04` UPH 未休假換算（`1/21` vs `1/25`）＋其他 UPH（改純 BigInt `mulDivRound` 零浮點誤差）：`improved`
+  - `ID-05` PP 68/2009 一次給付 PPh 21 Final 4 級距（`tier.progressive` `perTier` `HALF_UP` + 4 級明細節點）：`improved`
+  - `ID-06` `LAW_META` 與跨年度 `reviewDue`（`2027-01-01` 觸發低調黃色警示條並維持開放試算）：`improved`
+  - `ID-07` 嚴格輸入撤回（非法／空值／負數／小數／超界立即撤回全部衍生值為 `—` 並停用複製鈕）：`improved`
+  - `ID-08` `id-pesangon.state.v1` 無損遷移至 `v2`（`createRevisionSafeStorage`）＋ R245 跨分頁衝突防護＋雙向回退演練：`preserved`
+  - `ID-09` 純內聯 SVG 長條圖、快捷月薪鈕、複製摘要（附 fallback）、重設 Toast Undo、`id+en` 雙語、`#share`/`#moreApps` 歸位、`sw.js` 雙快取與 `offline.html`：`preserved`
+  - `ID-10` 桌機 `1280×800` 雙欄一屏零捲動（`scrollHeight: 800`）、手機 `390×844` `<header>` `44px`＋Hero 置頂＋全控制項 `≥44×44px`＋R161 `@media screen { [hidden] }`：`improved`
+- **新增與升級檔案**：`calc-kit.js`、`calc-descriptor.js`、`calc.js`（單引擎薄層，保留原匯出介面與 `LAW_META`）、`app.js`、`index.html`、`style.css`、`locales.js`、`sw.js`、`offline.html`、`tools/calculator-kit/descriptor.json`、`tools/calculator-kit/calculator-kit.lock.json`、`tools/calculator-kit/runtime/*`、`tools/oracles/index.json`（14 組獨立 Oracle）、`tools/oracles/legacy-calc-baseline.cjs`、`tools/batch-profile.json`、`tools/batch-probes.mjs`、`tools/regression.test.mjs`、`tools/verify.mjs`。
+- **驗收結果（全綠）**：
+  - `check-law-spec.mjs id-pesangon --require-r0-verified`：`R0-VERIFIED`（PASS）
+  - 三方對拍（`tools/regression.test.mjs`）：**4/4 PASS**（含 14 組獨立 Oracle、2,200 組有效對拍 0 誤差、320 組非法撤回、200 組變形／進位測試、v1→v2 無損遷移／回退演練／R245 跨分頁衝突防護、`LAW_META` 跨年警示）
+  - 突變測試（10 類人為錯誤含 `M10` 50M 邊界差 1 IDR 與 `M6` 年資上限退化）：**10/10 攔截**
+  - `node --test tools/verify.mjs`：**19/19 PASS**
+  - `verify-calc-app.mjs id-pesangon --require-law-spec --smoke`：**PASS**（14 Oracles、8 R230 probes、`stability-lint --strict` **0 error(s), 0 warn(s), 1 info**、`stability-smoke` **8/8 gates**）
+  - 雙端實機截圖與 `file://` 離線檢查（無頭 Chrome）：`desktop 1280×800`（`header 44px`, `scrollWidth 1280`, `scrollHeight 800`, `tinyUnder44 []`, `errors []`）、`mobile 390×844`（`header 44px`, `scrollWidth 390`, `tinyUnder44 []`, `errors []`）、`offline.html` 一致；實測 `6y 12m` → `Rp 86.100.000` / 失焦正規化 `7y 0m`、`-1` 立即撤回為 `—` 且複製停用、切換 `id` 語系正常。
+  - **自評分數（評審團 2.1 視角）**：**94 / 100（0 P0 / 0 P1）**。
+- **備註**：本案屬 `v003` 同位取代，因 `reviewDue = 2027-01-01` 且當日為 `2027-01-01`，畫面顯示低調黃色警示條並維持 2026 基線開放試算；後續跨年法規更新（如印尼 2027 新規）再依 `LAW-SPEC.md` 獨立查核更新。

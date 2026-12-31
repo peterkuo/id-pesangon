@@ -1,0 +1,64 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "ID-PESANGON-AMOUNT-001: Whole non-negative IDR up to 1,000,000,000 rejecting fractions, negatives, and malformed separators",
+      "regional": true
+    },
+    "monthlyWageField": {
+      "kind": "field",
+      "basis": "ID-PESANGON-FIELD-WAGE-001: Invalid monthlyWage retracts netTotal and recovers cleanly",
+      "regional": true
+    },
+    "tenureMonthsField": {
+      "kind": "field",
+      "basis": "ID-PESANGON-FIELD-MONTHS-001: Accepts 0..600 extra months with rollover and retracts on invalid values",
+      "regional": true
+    },
+    "upEightYearCapBoundary": {
+      "kind": "boundary",
+      "basis": "PP-35-2021-Pasal-40(2): UP caps at 9 months at completed year 8",
+      "regional": true
+    },
+    "upmkThreeYearBoundary": {
+      "kind": "boundary",
+      "basis": "PP-35-2021-Pasal-40(3): UPMK starts at 2 months at completed year 3",
+      "regional": true
+    },
+    "upmkTwentyFourYearBoundary": {
+      "kind": "boundary",
+      "basis": "PP-35-2021-Pasal-40(3): UPMK jumps from 8 to 10 months at completed year 24",
+      "regional": true
+    },
+    "tenureRolloverBoundary": {
+      "kind": "boundary",
+      "basis": "ID-PESANGON-P1-001: 6y 12m must equal 7y 0m (8 UP months, not 7)",
+      "regional": true
+    },
+    "pph21FiftyMillionBoundary": {
+      "kind": "boundary",
+      "basis": "PP-68-2009-Pasal-4: Taxable slice 1 begins strictly above Rp 50,000,000 gross",
+      "regional": true
+    }
+  }
+}

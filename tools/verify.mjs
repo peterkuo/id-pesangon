@@ -377,3 +377,39 @@ test('archived copies stay isolated from live pages and never run trackers', () 
   assert.match(archived, /Content-Security-Policy/);
   assert.doesNotMatch(archived, /goatcounter/i);
 });
+
+test('calculator-kit single-engine LAW_META, reviewDue banner, and rollover compatibility', () => {
+  assert.equal(calc.LAW_META.region, 'ID');
+  assert.equal(calc.LAW_META.effectiveFrom, '2021-02-02');
+  assert.equal(calc.LAW_META.reviewDue, '2027-01-01');
+  assert.ok(calc.LAW_META.officialUrl.includes('peraturan.bpk.go.id'));
+  const rollover = calc.computeSeverance({
+    monthlyWage: 8000000,
+    tenureYears: 6,
+    tenureMonths: 12,
+    multiplier: 1,
+    leaveDays: 0,
+    uphWorkdays: 21,
+    otherUph: 0
+  });
+  const sevenY = calc.computeSeverance({
+    monthlyWage: 8000000,
+    tenureYears: 7,
+    tenureMonths: 0,
+    multiplier: 1,
+    leaveDays: 0,
+    uphWorkdays: 21,
+    otherUph: 0
+  });
+  assert.equal(rollover.netTotal, sevenY.netTotal);
+  assert.equal(rollover.netTotal, 86100000);
+  const invalid = calc.computeSeverance({ ...calc.DEFAULT_STATE, monthlyWage: '-1' });
+  assert.equal(invalid.ok, false);
+  assert.equal(invalid.actionsAllowed, false);
+  assert.match(read('index.html'), /id="reviewBanner"/);
+  assert.match(read('index.html'), /calc-kit\.js/);
+  assert.match(read('index.html'), /calc-descriptor\.js/);
+  assert.match(read('sw.js'), /'\.\/calc-kit\.js'/);
+  assert.match(read('sw.js'), /'\.\/calc-descriptor\.js'/);
+  assert.match(read('style.css'), /@media screen\s*\{\s*\[hidden\]\s*\{\s*display:\s*none\s*!important;/);
+});

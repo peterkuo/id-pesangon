@@ -1,0 +1,737 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "id-pesangon",
+  "cases": [
+    {
+      "id": "ID-PP35-SPOT-1",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "id-pp35-2021-pp68-2009",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#S1",
+        "PP-35-2021-Pasal-40(2)(3)",
+        "PP-68-2009-Pasal-4"
+      ],
+      "input": {
+        "monthlyWage": "10000000",
+        "tenureYears": "2",
+        "tenureMonths": "6",
+        "multiplier": "1",
+        "leaveDays": "0",
+        "uphWorkdays": "21",
+        "otherUph": "0"
+      },
+      "expected": {
+        "normalizedYears": "2",
+        "normalizedMonths": "6",
+        "upBaseMonths": "3",
+        "upmkBaseMonths": "0",
+        "uangPesangon": "30000000",
+        "upmk": "0",
+        "uph": "0",
+        "grossTotal": "30000000",
+        "pph21TotalTax": "0",
+        "netTotal": "30000000"
+      },
+      "derivation": [
+        "2.5 years completed = 2 full years -> PP 35/2021 Pasal 40(2) UP = 3 months, Pasal 40(3) UPMK = 0 months (<3y)",
+        "UP = 10,000,000 * 3 * 1 = Rp 30,000,000; UPMK = Rp 0; gross = Rp 30,000,000",
+        "Gross <= Rp 50,000,000 -> PP 68/2009 Final PPh 21 = 0% -> net = Rp 30,000,000"
+      ]
+    },
+    {
+      "id": "ID-PP35-SPOT-2",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "id-pp35-2021-pp68-2009",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#S1",
+        "PP-35-2021-Pasal-40(2)(3)",
+        "PP-68-2009-Pasal-4"
+      ],
+      "input": {
+        "monthlyWage": "10000000",
+        "tenureYears": "3",
+        "tenureMonths": "0",
+        "multiplier": "1",
+        "leaveDays": "0",
+        "uphWorkdays": "21",
+        "otherUph": "0"
+      },
+      "expected": {
+        "upBaseMonths": "4",
+        "upmkBaseMonths": "2",
+        "uangPesangon": "40000000",
+        "upmk": "20000000",
+        "grossTotal": "60000000",
+        "tSlice0": "50000000",
+        "tSlice1": "10000000",
+        "tTax1": "500000",
+        "pph21TotalTax": "500000",
+        "netTotal": "59500000"
+      },
+      "derivation": [
+        "3.0 years -> UP = 4 months (Rp 40,000,000), UPMK = 2 months (Rp 20,000,000), gross = Rp 60,000,000",
+        "PP 68/2009: first 50M @ 0% = 0; next 10M @ 5% = Rp 500,000; net = Rp 59,500,000"
+      ]
+    },
+    {
+      "id": "ID-PP35-SPOT-3",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "id-pp35-2021-pp68-2009",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#S1",
+        "PP-35-2021-Pasal-40(2)(3)",
+        "PP-68-2009-Pasal-4"
+      ],
+      "input": {
+        "monthlyWage": "10000000",
+        "tenureYears": "8",
+        "tenureMonths": "0",
+        "multiplier": "1",
+        "leaveDays": "0",
+        "uphWorkdays": "21",
+        "otherUph": "0"
+      },
+      "expected": {
+        "upBaseMonths": "9",
+        "upmkBaseMonths": "3",
+        "uangPesangon": "90000000",
+        "upmk": "30000000",
+        "grossTotal": "120000000",
+        "tSlice1": "50000000",
+        "tTax1": "2500000",
+        "tSlice2": "20000000",
+        "tTax2": "3000000",
+        "pph21TotalTax": "5500000",
+        "netTotal": "114500000"
+      },
+      "derivation": [
+        "8.0 years -> UP capped at 9 months (Rp 90,000,000), UPMK = 3 months (Rp 30,000,000), gross = Rp 120,000,000",
+        "PP 68/2009: 0 + 50M*5% (2.5M) + 20M*15% (3.0M) = Rp 5,500,000; net = Rp 114,500,000"
+      ]
+    },
+    {
+      "id": "ID-PP35-SPOT-4",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "id-pp35-2021-pp68-2009",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#S2",
+        "PP-35-2021-Pasal-43",
+        "PP-68-2009-Pasal-4"
+      ],
+      "input": {
+        "monthlyWage": "10000000",
+        "tenureYears": "10",
+        "tenureMonths": "0",
+        "multiplier": "0.5",
+        "leaveDays": "0",
+        "uphWorkdays": "21",
+        "otherUph": "0"
+      },
+      "expected": {
+        "upBaseMonths": "9",
+        "upmkBaseMonths": "4",
+        "upMonthsPct": "450",
+        "uangPesangon": "45000000",
+        "upmk": "40000000",
+        "grossTotal": "85000000",
+        "pph21TotalTax": "1750000",
+        "netTotal": "83250000"
+      },
+      "derivation": [
+        "10 years -> UP = 9m * 0.5x = 4.5m (Rp 45,000,000), UPMK = 4m * 1x (Rp 40,000,000), gross = Rp 85,000,000",
+        "PP 68/2009: (85M - 50M) * 5% = Rp 1,750,000; net = Rp 83,250,000"
+      ]
+    },
+    {
+      "id": "ID-PP35-SPOT-5",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "id-pp35-2021-pp68-2009",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#S2",
+        "PP-35-2021-Pasal-56",
+        "PP-68-2009-Pasal-4"
+      ],
+      "input": {
+        "monthlyWage": "10000000",
+        "tenureYears": "24",
+        "tenureMonths": "0",
+        "multiplier": "1.75",
+        "leaveDays": "0",
+        "uphWorkdays": "21",
+        "otherUph": "0"
+      },
+      "expected": {
+        "upBaseMonths": "9",
+        "upmkBaseMonths": "10",
+        "upMonthsPct": "1575",
+        "uangPesangon": "157500000",
+        "upmk": "100000000",
+        "grossTotal": "257500000",
+        "tTax1": "2500000",
+        "tTax2": "23625000",
+        "pph21TotalTax": "26125000",
+        "netTotal": "231375000"
+      },
+      "derivation": [
+        "24 years -> UP = 9m * 1.75x = 15.75m (Rp 157,500,000), UPMK = 10m * 1x (Rp 100,000,000), gross = Rp 257,500,000",
+        "PP 68/2009: 0 + 50M*5% (2,500,000) + 157.5M*15% (23,625,000) = Rp 26,125,000; net = Rp 231,375,000"
+      ]
+    },
+    {
+      "id": "ID-PP35-ROLLOVER-6Y12M",
+      "kind": "historical-regression",
+      "origin": "historical-regression",
+      "ruleVersion": "id-pp35-2021-pp68-2009",
+      "sourceRefs": [
+        "ID-PESANGON-P1-001",
+        "PP-35-2021-Pasal-40(2)(3)"
+      ],
+      "input": {
+        "monthlyWage": "8000000",
+        "tenureYears": "6",
+        "tenureMonths": "12",
+        "multiplier": "1",
+        "leaveDays": "0",
+        "uphWorkdays": "21",
+        "otherUph": "0"
+      },
+      "expected": {
+        "normalizedYears": "7",
+        "normalizedMonths": "0",
+        "tenureCapped": false,
+        "upBaseMonths": "8",
+        "upmkBaseMonths": "3",
+        "uangPesangon": "64000000",
+        "upmk": "24000000",
+        "grossTotal": "88000000",
+        "pph21TotalTax": "1900000",
+        "netTotal": "86100000"
+      },
+      "derivation": [
+        "6y 12m = 84 total months = 7y 0m (matches 7y 0m identically, resolving ID-PESANGON-P1-001)",
+        "UP = 8 * 8M = 64M, UPMK = 3 * 8M = 24M, gross = 88M; PPh 21 = 38M * 5% = 1.9M; net = 86.1M"
+      ]
+    },
+    {
+      "id": "ID-PP35-MULT-075-12Y",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-pp35-2021-pp68-2009",
+      "sourceRefs": [
+        "PP-35-2021-Pasal-45(2)",
+        "PP-68-2009-Pasal-4"
+      ],
+      "input": {
+        "monthlyWage": "10000000",
+        "tenureYears": "12",
+        "tenureMonths": "0",
+        "multiplier": "0.75",
+        "leaveDays": "0",
+        "uphWorkdays": "21",
+        "otherUph": "0"
+      },
+      "expected": {
+        "upBaseMonths": "9",
+        "upmkBaseMonths": "5",
+        "upMonthsPct": "675",
+        "uangPesangon": "67500000",
+        "upmk": "50000000",
+        "grossTotal": "117500000",
+        "pph21TotalTax": "5125000",
+        "netTotal": "112375000"
+      },
+      "derivation": [
+        "12 years -> UP = 9 * 0.75 = 6.75m (67.5M), UPMK = 5m (50M), gross = 117.5M",
+        "PP 68/2009: 0 + 2.5M + 17.5M * 15% (2,625,000) = 5,125,000; net = 112,375,000"
+      ]
+    },
+    {
+      "id": "ID-PP35-UPH-21D-5D",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-pp35-2021-pp68-2009",
+      "sourceRefs": [
+        "PP-35-2021-Pasal-40(4)"
+      ],
+      "input": {
+        "monthlyWage": "21000000",
+        "tenureYears": "0",
+        "tenureMonths": "11",
+        "multiplier": "1",
+        "leaveDays": "5",
+        "uphWorkdays": "21",
+        "otherUph": "1000000"
+      },
+      "expected": {
+        "upBaseMonths": "1",
+        "upmkBaseMonths": "0",
+        "uangPesangon": "21000000",
+        "leaveComp": "5000000",
+        "uph": "6000000",
+        "grossTotal": "27000000",
+        "pph21TotalTax": "0",
+        "netTotal": "27000000"
+      },
+      "derivation": [
+        "0y 11m -> UP = 1m (21M), UPMK = 0",
+        "Leave 5/21 * 21M = 5M; plus otherUph 1M = 6M; gross = 27M <= 50M -> PPh 21 = 0"
+      ]
+    },
+    {
+      "id": "ID-PP35-UPH-25D-5D",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-pp35-2021-pp68-2009",
+      "sourceRefs": [
+        "PP-35-2021-Pasal-40(4)"
+      ],
+      "input": {
+        "monthlyWage": "25000000",
+        "tenureYears": "0",
+        "tenureMonths": "0",
+        "multiplier": "1",
+        "leaveDays": "5",
+        "uphWorkdays": "25",
+        "otherUph": "0"
+      },
+      "expected": {
+        "upBaseMonths": "1",
+        "upmkBaseMonths": "0",
+        "uangPesangon": "25000000",
+        "leaveComp": "5000000",
+        "uph": "5000000",
+        "grossTotal": "30000000",
+        "pph21TotalTax": "0",
+        "netTotal": "30000000"
+      },
+      "derivation": [
+        "6-day week: Leave 5/25 * 25M = 5M; UP = 25M; gross = 30M <= 50M -> PPh 21 = 0"
+      ]
+    },
+    {
+      "id": "ID-PP68-BRACKET-600M-TOP",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-pp35-2021-pp68-2009",
+      "sourceRefs": [
+        "PP-35-2021-Pasal-57",
+        "PP-68-2009-Pasal-4"
+      ],
+      "input": {
+        "monthlyWage": "50000000",
+        "tenureYears": "8",
+        "tenureMonths": "0",
+        "multiplier": "2",
+        "leaveDays": "0",
+        "uphWorkdays": "21",
+        "otherUph": "0"
+      },
+      "expected": {
+        "upBaseMonths": "9",
+        "upmkBaseMonths": "3",
+        "uangPesangon": "900000000",
+        "upmk": "150000000",
+        "grossTotal": "1050000000",
+        "tSlice0": "50000000",
+        "tTax0": "0",
+        "tSlice1": "50000000",
+        "tTax1": "2500000",
+        "tSlice2": "400000000",
+        "tTax2": "60000000",
+        "tSlice3": "550000000",
+        "tTax3": "137500000",
+        "pph21TotalTax": "200000000",
+        "netTotal": "850000000"
+      },
+      "derivation": [
+        "8y @ 2x -> UP = 9 * 2 * 50M = 900M; UPMK = 3 * 50M = 150M; gross = 1,050M",
+        "PP 68/2009: 50M@0% (0) + 50M@5% (2.5M) + 400M@15% (60M) + 550M@25% (137.5M) = 200M; net = 850M"
+      ]
+    },
+    {
+      "id": "ID-PP35-UPMK-23Y11M",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-pp35-2021-pp68-2009",
+      "sourceRefs": [
+        "PP-35-2021-Pasal-40(3)"
+      ],
+      "input": {
+        "monthlyWage": "10000000",
+        "tenureYears": "23",
+        "tenureMonths": "11",
+        "multiplier": "1",
+        "leaveDays": "0",
+        "uphWorkdays": "21",
+        "otherUph": "0"
+      },
+      "expected": {
+        "upBaseMonths": "9",
+        "upmkBaseMonths": "8",
+        "upmk": "80000000",
+        "grossTotal": "170000000",
+        "pph21TotalTax": "13000000",
+        "netTotal": "157000000"
+      },
+      "derivation": [
+        "23y 11m (<24y) -> UPMK = 8m (not 10m jump); gross = 90M + 80M = 170M",
+        "PP 68/2009: 0 + 2.5M + 70M * 15% (10.5M) = 13M; net = 157M"
+      ]
+    },
+    {
+      "id": "ID-PP35-ROUND-HALF-UP",
+      "kind": "rounding-edge",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-pp35-2021-pp68-2009",
+      "sourceRefs": [
+        "PP-35-2021-Pasal-45(2)"
+      ],
+      "input": {
+        "monthlyWage": "1000001",
+        "tenureYears": "0",
+        "tenureMonths": "0",
+        "multiplier": "0.75",
+        "leaveDays": "0",
+        "uphWorkdays": "21",
+        "otherUph": "0"
+      },
+      "expected": {
+        "uangPesangon": "750001",
+        "grossTotal": "750001",
+        "pph21TotalTax": "0",
+        "netTotal": "750001"
+      },
+      "derivation": [
+        "1,000,001 * 1 * 0.75 = 750,000.75 -> HALF_UP = Rp 750,001"
+      ]
+    },
+    {
+      "id": "ID-PP35-CAP-50Y-OVERFLOW",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-pp35-2021-pp68-2009",
+      "sourceRefs": [
+        "ID-PESANGON-P1-001",
+        "PP-35-2021-Pasal-40(2)(3)"
+      ],
+      "input": {
+        "monthlyWage": "10000000",
+        "tenureYears": "50",
+        "tenureMonths": "5",
+        "multiplier": "1",
+        "leaveDays": "0",
+        "uphWorkdays": "21",
+        "otherUph": "0"
+      },
+      "expected": {
+        "normalizedYears": "50",
+        "normalizedMonths": "0",
+        "tenureCapped": true,
+        "upBaseMonths": "9",
+        "upmkBaseMonths": "10",
+        "grossTotal": "190000000",
+        "pph21TotalTax": "16000000",
+        "netTotal": "174000000"
+      },
+      "derivation": [
+        "50y 5m = 605 months -> capped to 600 months (50y 0m), tenureCapped = true",
+        "UP = 90M, UPMK = 100M, gross = 190M; PPh 21 = 2.5M + 90M*15% (13.5M) = 16M; net = 174M"
+      ]
+    },
+    {
+      "id": "ID-PP68-EXACT-50M-ROUNDING-EDGE",
+      "kind": "rounding-edge",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-pp35-2021-pp68-2009",
+      "sourceRefs": [
+        "PP-68-2009-Pasal-4"
+      ],
+      "input": {
+        "monthlyWage": "50000000",
+        "tenureYears": "0",
+        "tenureMonths": "0",
+        "multiplier": "1",
+        "leaveDays": "0",
+        "uphWorkdays": "21",
+        "otherUph": "9"
+      },
+      "expected": {
+        "grossTotal": "50000009",
+        "tSlice0": "50000000",
+        "tSlice1": "9",
+        "pph21TotalTax": "0",
+        "netTotal": "50000009"
+      },
+      "derivation": [
+        "Gross = 50,000,009 -> 9 IDR over 50M threshold -> 9 * 0.05 = 0.45 -> HALF_UP = 0 IDR tax (catches 1-IDR off-by-one at 50M bracket boundary)"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "ID-PESANGON-AMOUNT-001: Whole non-negative IDR up to 1,000,000,000 rejecting fractions, negatives, and malformed separators",
+      "digits": 0,
+      "decimal": ".",
+      "allowGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "1000000000",
+      "grouped": [
+        "1,000",
+        null
+      ],
+      "extra": [
+        [
+          "8000000",
+          8000000
+        ],
+        [
+          "1.5",
+          null
+        ],
+        [
+          "1,5",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "1000000000",
+          1000000000
+        ],
+        [
+          "1000000001",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "monthlyWageField": {
+        "basis": "ID-PESANGON-FIELD-WAGE-001: Invalid monthlyWage retracts netTotal and recovers cleanly",
+        "field": "monthlyWage",
+        "outputId": "netTotal",
+        "valid": [
+          "8000000",
+          80671428
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "1.5",
+            null
+          ],
+          [
+            "1,000",
+            null
+          ],
+          [
+            "1000000001",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "8000000",
+            80671428
+          ]
+        ]
+      },
+      "tenureMonthsField": {
+        "basis": "ID-PESANGON-FIELD-MONTHS-001: Accepts 0..600 extra months with rollover and retracts on invalid values",
+        "field": "tenureMonths",
+        "outputId": "normalizedYears",
+        "valid": [
+          "12",
+          7
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "1.5",
+            null
+          ],
+          [
+            "601",
+            null
+          ],
+          [
+            "0",
+            6
+          ],
+          [
+            "12",
+            7
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "upEightYearCapBoundary": {
+        "basis": "PP-35-2021-Pasal-40(2): UP caps at 9 months at completed year 8",
+        "field": "tenureYears",
+        "outputId": "upBaseMonths",
+        "before": [
+          {
+            "tenureYears": "7",
+            "tenureMonths": "11"
+          },
+          8
+        ],
+        "at": [
+          {
+            "tenureYears": "8",
+            "tenureMonths": "0"
+          },
+          9
+        ],
+        "after": [
+          {
+            "tenureYears": "8",
+            "tenureMonths": "1"
+          },
+          9
+        ]
+      },
+      "upmkThreeYearBoundary": {
+        "basis": "PP-35-2021-Pasal-40(3): UPMK starts at 2 months at completed year 3",
+        "field": "tenureYears",
+        "outputId": "upmkBaseMonths",
+        "before": [
+          {
+            "tenureYears": "2",
+            "tenureMonths": "11"
+          },
+          0
+        ],
+        "at": [
+          {
+            "tenureYears": "3",
+            "tenureMonths": "0"
+          },
+          2
+        ],
+        "after": [
+          {
+            "tenureYears": "3",
+            "tenureMonths": "1"
+          },
+          2
+        ]
+      },
+      "upmkTwentyFourYearBoundary": {
+        "basis": "PP-35-2021-Pasal-40(3): UPMK jumps from 8 to 10 months at completed year 24",
+        "field": "tenureYears",
+        "outputId": "upmkBaseMonths",
+        "before": [
+          {
+            "tenureYears": "23",
+            "tenureMonths": "11"
+          },
+          8
+        ],
+        "at": [
+          {
+            "tenureYears": "24",
+            "tenureMonths": "0"
+          },
+          10
+        ],
+        "after": [
+          {
+            "tenureYears": "24",
+            "tenureMonths": "1"
+          },
+          10
+        ]
+      },
+      "tenureRolloverBoundary": {
+        "basis": "ID-PESANGON-P1-001: 6y 12m must equal 7y 0m (8 UP months, not 7)",
+        "field": "tenureMonths",
+        "outputId": "upBaseMonths",
+        "before": [
+          {
+            "tenureYears": "6",
+            "tenureMonths": "11"
+          },
+          7
+        ],
+        "at": [
+          {
+            "tenureYears": "6",
+            "tenureMonths": "12"
+          },
+          8
+        ],
+        "after": [
+          {
+            "tenureYears": "7",
+            "tenureMonths": "0"
+          },
+          8
+        ]
+      },
+      "pph21FiftyMillionBoundary": {
+        "basis": "PP-68-2009-Pasal-4: Taxable slice 1 begins strictly above Rp 50,000,000 gross",
+        "field": "otherUph",
+        "outputId": "tSlice1",
+        "before": [
+          {
+            "monthlyWage": "50000000",
+            "tenureYears": "0",
+            "tenureMonths": "0",
+            "multiplier": "1",
+            "leaveDays": "0",
+            "otherUph": "0"
+          },
+          0
+        ],
+        "at": [
+          {
+            "monthlyWage": "50000000",
+            "tenureYears": "0",
+            "tenureMonths": "0",
+            "multiplier": "1",
+            "leaveDays": "0",
+            "otherUph": "1"
+          },
+          1
+        ],
+        "after": [
+          {
+            "monthlyWage": "50000000",
+            "tenureYears": "0",
+            "tenureMonths": "0",
+            "multiplier": "1",
+            "leaveDays": "0",
+            "otherUph": "2"
+          },
+          2
+        ]
+      }
+    }
+  }
+}

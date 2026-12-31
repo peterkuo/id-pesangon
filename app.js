@@ -1,26 +1,41 @@
 'use strict';
 
 const el = id => document.getElementById(id);
-const storageKey = 'id-pesangon.language';
-const stateKey = 'id-pesangon.state.v1';
+const storageKey = STORAGE_KEYS.language;
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
 const toastText = el('toastText');
 const undoBtn = el('undoBtn');
 
-const DEFAULT_STATE = Object.freeze({
-  schemaVersion: 1,
-  monthlyWage: 8000000,
-  tenureYears: 6,
-  tenureMonths: 0,
-  multiplier: 1,
-  leaveDays: 6,
-  uphWorkdays: 21,
-  otherUph: 0
+const DERIVED_IDS = [
+  'netTotalValue', 'heroSubMetric', 'taxTotalValue',
+  'bdUp', 'bdUpSub', 'bdUpmk', 'bdUpmkSub', 'bdUph', 'bdUphSub', 'bdTax', 'bdTaxSub',
+  'tSlice0', 'tTax0', 'tSlice1', 'tTax1', 'tSlice2', 'tTax2', 'tSlice3', 'tTax3'
+];
+
+const INPUT_MAP = {
+  monthlyWage: 'wage',
+  tenureYears: 'tenureYears',
+  tenureMonths: 'tenureMonths',
+  leaveDays: 'leaveDays',
+  otherUph: 'otherUph'
+};
+
+const safeStore = CalculatorKit.createRevisionSafeStorage({
+  appId: 'id-pesangon',
+  legacyKey: STORAGE_KEYS.legacyStateV1,
+  v2Key: STORAGE_KEYS.stateV2,
+  targetSchemaVersion: 2,
+  defaultState: { ...DEFAULT_STATE },
+  validateV2: isValidStateV2,
+  transformV1ToV2,
+  projectV2ToV1
 });
 
-let state = loadState();
+const loaded = safeStore.load();
+let draftState = { ...loaded.state };
+let lastValidResult = evaluate(draftState);
 let lastUndoSnapshot = null;
 let toastTimer = 0;
 
@@ -50,26 +65,6 @@ function showToast(message, options = {}) {
   }, durationMs);
 }
 
-function loadState() {
-  try {
-    const raw = localStorage.getItem(stateKey);
-    if (!raw) return normalizeConfig(DEFAULT_STATE);
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
-    return normalizeConfig(parsed);
-  } catch {
-    return normalizeConfig(DEFAULT_STATE);
-  }
-}
-
-function saveState() {
-  try {
-    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
-  } catch {
-    // Ignore storage quota or private mode restrictions cleanly.
-  }
-}
-
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
 el('version').textContent = RELEASE;
@@ -81,7 +76,7 @@ function currentLang() {
 }
 
 function formatIDR(amount) {
-  return 'Rp ' + Math.round(amount).toLocaleString('id-ID');
+  return 'Rp ' + Math.round(Number(amount)).toLocaleString('id-ID');
 }
 
 function translate() {
@@ -180,20 +175,27 @@ function renderChart(res) {
   const svg = el('breakdownSvg');
   if (!svg) return;
   const W = 640;
-  const H = 86;
   const padX = 12;
   const barW = W - padX * 2;
-  const nodes = [];
-  const total = Math.max(1, res.grossTotal);
+  const topY = 12;
+  const botY = 46;
+  const barH = 24;
+  const nodes = [
+    svgEl('rect', { x: padX, y: topY, width: barW, height: barH, rx: 6, fill: '#e2e0d5' }),
+    svgEl('rect', { x: padX, y: botY, width: barW, height: barH, rx: 6, fill: '#e2e0d5' })
+  ];
 
-  // Top bar: Gross composition (Pesangon + UPMK + UPH)
+  if (!res || !res.ok) {
+    nodes.push(svgEl('text', { x: padX + 8, y: topY + 16, fill: '#5b665e', 'font-size': 11.5, 'font-weight': 600 }, '—'));
+    svg.replaceChildren(...nodes);
+    return;
+  }
+
+  const total = Math.max(1, res.grossTotal);
   const upW = (res.uangPesangon / total) * barW;
   const upmkW = (res.upmk / total) * barW;
   const uphW = Math.max(0, barW - upW - upmkW);
-  const topY = 14;
-  const barH = 24;
 
-  nodes.push(svgEl('rect', { x: padX, y: topY, width: barW, height: barH, rx: 6, fill: '#e2e0d5' }));
   if (res.grossTotal > 0) {
     let cx = padX;
     if (upW > 0.5) {
@@ -209,11 +211,8 @@ function renderChart(res) {
     }
   }
 
-  // Bottom bar: Net Take-Home vs Final PPh 21
-  const botY = 48;
   const netW = res.grossTotal > 0 ? (res.netTotal / total) * barW : 0;
   const taxW = res.grossTotal > 0 ? Math.max(0, barW - netW) : 0;
-  nodes.push(svgEl('rect', { x: padX, y: botY, width: barW, height: barH, rx: 6, fill: '#e2e0d5' }));
   if (netW > 0.5) {
     nodes.push(svgEl('rect', { x: padX, y: botY, width: netW, height: barH, rx: 4, fill: '#2f5746', 'fill-opacity': 0.85 }));
   }
@@ -221,7 +220,6 @@ function renderChart(res) {
     nodes.push(svgEl('rect', { x: padX + netW, y: botY, width: taxW, height: barH, rx: 4, fill: '#a63429' }));
   }
 
-  // Labels inside bars when wide enough
   const netPct = res.grossTotal > 0 ? ((res.netTotal / res.grossTotal) * 100).toFixed(1) : '100.0';
   const taxPct = res.grossTotal > 0 ? ((res.pph21.totalTax / res.grossTotal) * 100).toFixed(1) : '0.0';
   nodes.push(svgEl('text', {
@@ -237,44 +235,76 @@ function renderChart(res) {
   svg.replaceChildren(...nodes);
 }
 
+function clearFieldInvalidFlags() {
+  for (const id of Object.values(INPUT_MAP)) {
+    const node = el(id);
+    if (node) node.removeAttribute('aria-invalid');
+  }
+}
+
 function render() {
   const code = currentLang();
   const t = messages[code];
-  const res = computeSeverance(state);
+  const reviewInfo = checkReviewDue(new Date());
+  const reviewBanner = el('reviewBanner');
+  if (reviewBanner) reviewBanner.hidden = !reviewInfo.reviewDue;
 
-  // Sync form inputs cleanly without stomping active focus
-  const wageInput = el('wage');
-  if (document.activeElement !== wageInput) wageInput.value = String(state.monthlyWage);
-  el('wageDisplay').textContent = formatIDR(state.monthlyWage);
+  const res = evaluate(draftState);
+  clearFieldInvalidFlags();
 
-  const yearsInput = el('tenureYears');
-  if (document.activeElement !== yearsInput) yearsInput.value = String(state.tenureYears);
-  const monthsInput = el('tenureMonths');
-  if (document.activeElement !== monthsInput) monthsInput.value = String(state.tenureMonths);
+  for (const [key, id] of Object.entries(INPUT_MAP)) {
+    const node = el(id);
+    if (node && document.activeElement !== node) node.value = String(draftState[key] ?? '');
+  }
 
-  const leaveInput = el('leaveDays');
-  if (document.activeElement !== leaveInput) leaveInput.value = String(state.leaveDays);
-  const otherUphInput = el('otherUph');
-  if (document.activeElement !== otherUphInput) otherUphInput.value = String(state.otherUph);
+  const wageNum = Number(draftState.monthlyWage);
+  el('wageDisplay').textContent = draftState.monthlyWage !== '' && Number.isFinite(wageNum) && wageNum >= 0
+    ? formatIDR(wageNum)
+    : '—';
 
   for (const btn of document.querySelectorAll('.pill-sm[data-wage]')) {
-    btn.setAttribute('aria-pressed', String(Number(btn.dataset.wage) === state.monthlyWage));
+    btn.setAttribute('aria-pressed', String(btn.dataset.wage === String(draftState.monthlyWage)));
   }
   for (const btn of document.querySelectorAll('.seg-btn[data-mult]')) {
-    btn.setAttribute('aria-pressed', String(Number(btn.dataset.mult) === state.multiplier));
+    btn.setAttribute('aria-pressed', String(btn.dataset.mult === String(draftState.multiplier)));
   }
   for (const btn of document.querySelectorAll('.rule-btn[data-uph-days]')) {
-    btn.setAttribute('aria-pressed', String(Number(btn.dataset.uphDays) === state.uphWorkdays));
+    btn.setAttribute('aria-pressed', String(btn.dataset.uphDays === String(draftState.uphWorkdays)));
   }
 
-  // Hero card
+  const statusPill = el('statusPill');
+  const inputError = el('inputError');
+  const copyBtn = el('copySummary');
+  const tenureHint = el('tenureHint');
+
+  if (!res.ok) {
+    lastValidResult = null;
+    CalculatorKit.retractDerivedOutputs(DERIVED_IDS, { placeholder: '—', doc: document });
+    el('tierSummary').textContent = '—';
+    if (tenureHint) tenureHint.textContent = t.tenureRolloverHint;
+    statusPill.dataset.status = 'invalid';
+    statusPill.textContent = t.statusInvalid;
+    inputError.hidden = false;
+    copyBtn.disabled = true;
+    const errId = INPUT_MAP[res.errorField];
+    if (errId && el(errId)) el(errId).setAttribute('aria-invalid', 'true');
+    renderChart(null);
+    return;
+  }
+
+  lastValidResult = res;
+  inputError.hidden = true;
+  copyBtn.disabled = false;
+  if (tenureHint) {
+    tenureHint.textContent = res.tenureCapped ? t.tenureCappedNote : t.tenureRolloverHint;
+  }
+
   el('netTotalValue').textContent = formatIDR(res.netTotal);
   const effPct = (res.pph21.effectiveRate * 100).toFixed(2);
   el('heroSubMetric').textContent =
     `Gross ${formatIDR(res.grossTotal)} · ${res.upEffectiveMonths}× UP + ${res.upmkBaseMonths}× UPMK`;
   el('taxTotalValue').textContent = `${formatIDR(res.pph21.totalTax)} (${effPct}%)`;
 
-  const statusPill = el('statusPill');
   if (res.pph21.totalTax === 0) {
     statusPill.dataset.status = 'zero';
     statusPill.textContent = t.statusZeroTax;
@@ -284,22 +314,20 @@ function render() {
   }
 
   el('tierSummary').textContent =
-    `UP: ${res.upBaseMonths}×${state.multiplier}=${res.upEffectiveMonths} mo · UPMK: ${res.upmkBaseMonths} mo`;
+    `UP: ${res.upBaseMonths}×${res.config.multiplier}=${res.upEffectiveMonths} mo · UPMK: ${res.upmkBaseMonths} mo`;
 
-  // Breakdown cells
   el('bdUp').textContent = formatIDR(res.uangPesangon);
-  el('bdUpSub').textContent = `${res.upBaseMonths} mo × ${state.multiplier}×`;
+  el('bdUpSub').textContent = `${res.upBaseMonths} mo × ${res.config.multiplier}×`;
 
   el('bdUpmk').textContent = formatIDR(res.upmk);
   el('bdUpmkSub').textContent = res.upmkBaseMonths > 0 ? `${res.upmkBaseMonths} mo (1×)` : '< 3 yr (0 mo)';
 
   el('bdUph').textContent = formatIDR(res.uph);
-  el('bdUphSub').textContent = `${state.leaveDays}/${state.uphWorkdays} mo + ${formatIDR(state.otherUph)}`;
+  el('bdUphSub').textContent = `${res.config.leaveDays}/${res.config.uphWorkdays} mo + ${formatIDR(res.config.otherUph)}`;
 
   el('bdTax').textContent = formatIDR(res.pph21.totalTax);
   el('bdTaxSub').textContent = `${effPct}% eff.`;
 
-  // Tax brackets
   res.pph21.brackets.forEach((b, idx) => {
     el('tSlice' + idx).textContent = formatIDR(b.taxable);
     el('tTax' + idx).textContent = formatIDR(b.tax);
@@ -308,75 +336,143 @@ function render() {
   renderChart(res);
 }
 
-function updateState(patch) {
-  state = normalizeConfig({ ...state, ...patch });
-  saveState();
+function commitIfValid() {
+  const res = evaluate(draftState);
+  if (!res.ok) return;
+  const normalized = {
+    schemaVersion: 2,
+    monthlyWage: String(res.config.monthlyWage),
+    tenureYears: String(res.config.tenureYears),
+    tenureMonths: String(res.config.tenureMonths),
+    multiplier: String(res.config.multiplier),
+    leaveDays: String(res.config.leaveDays),
+    uphWorkdays: String(res.config.uphWorkdays),
+    otherUph: String(res.config.otherUph)
+  };
+  const saved = safeStore.save(normalized);
+  if (saved && saved.conflict) {
+    showToast(messages[currentLang()].storageConflict, { durationMs: 2800 });
+  }
+}
+
+function updateField(field, rawValue, { normalize = false } = {}) {
+  draftState = { ...draftState, [field]: String(rawValue) };
+  const res = evaluate(draftState);
+  if (res.ok && normalize) {
+    draftState = {
+      schemaVersion: 2,
+      monthlyWage: String(res.config.monthlyWage),
+      tenureYears: String(res.config.tenureYears),
+      tenureMonths: String(res.config.tenureMonths),
+      multiplier: String(res.config.multiplier),
+      leaveDays: String(res.config.leaveDays),
+      uphWorkdays: String(res.config.uphWorkdays),
+      otherUph: String(res.config.otherUph)
+    };
+  }
+  if (res.ok) commitIfValid();
   render();
 }
 
-// Event bindings
-el('wage').addEventListener('input', () => {
-  const val = Number(el('wage').value);
-  if (Number.isFinite(val)) updateState({ monthlyWage: val });
-});
-el('wageDown').onclick = () => updateState({ monthlyWage: Math.max(0, state.monthlyWage - 500000) });
-el('wageUp').onclick = () => updateState({ monthlyWage: state.monthlyWage + 500000 });
-
-for (const btn of document.querySelectorAll('.pill-sm[data-wage]')) {
-  btn.onclick = () => updateState({ monthlyWage: Number(btn.dataset.wage) });
+function numericBase(field, fallback) {
+  const n = Number(draftState[field]);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n) : fallback;
 }
 
-el('tenureYears').addEventListener('input', () => {
-  const val = Number(el('tenureYears').value);
-  if (Number.isFinite(val)) updateState({ tenureYears: val });
+// Event bindings
+el('wage').addEventListener('input', () => updateField('monthlyWage', el('wage').value));
+el('wage').addEventListener('blur', () => {
+  const res = evaluate(draftState);
+  if (res.ok) el('wage').value = String(res.config.monthlyWage);
 });
-el('yearsDown').onclick = () => updateState({ tenureYears: Math.max(0, state.tenureYears - 1) });
-el('yearsUp').onclick = () => updateState({ tenureYears: Math.min(50, state.tenureYears + 1) });
+el('wageDown').onclick = () => updateField('monthlyWage', Math.max(0, numericBase('monthlyWage', 0) - 500000), { normalize: true });
+el('wageUp').onclick = () => updateField('monthlyWage', Math.min(1000000000, numericBase('monthlyWage', 0) + 500000), { normalize: true });
 
-el('tenureMonths').addEventListener('input', () => {
-  const val = Number(el('tenureMonths').value);
-  if (Number.isFinite(val)) updateState({ tenureMonths: val });
+for (const btn of document.querySelectorAll('.pill-sm[data-wage]')) {
+  btn.onclick = () => updateField('monthlyWage', btn.dataset.wage, { normalize: true });
+}
+
+el('tenureYears').addEventListener('input', () => updateField('tenureYears', el('tenureYears').value));
+el('tenureYears').addEventListener('blur', () => {
+  const res = evaluate(draftState);
+  if (res.ok) {
+    draftState = { ...draftState, tenureYears: String(res.config.tenureYears), tenureMonths: String(res.config.tenureMonths) };
+    el('tenureYears').value = draftState.tenureYears;
+    el('tenureMonths').value = draftState.tenureMonths;
+  }
+});
+el('yearsDown').onclick = () => updateField('tenureYears', Math.max(0, numericBase('tenureYears', 0) - 1), { normalize: true });
+el('yearsUp').onclick = () => updateField('tenureYears', Math.min(50, numericBase('tenureYears', 0) + 1), { normalize: true });
+
+el('tenureMonths').addEventListener('input', () => updateField('tenureMonths', el('tenureMonths').value));
+el('tenureMonths').addEventListener('change', () => {
+  const res = evaluate(draftState);
+  if (res.ok) {
+    draftState = { ...draftState, tenureYears: String(res.config.tenureYears), tenureMonths: String(res.config.tenureMonths) };
+    el('tenureYears').value = draftState.tenureYears;
+    el('tenureMonths').value = draftState.tenureMonths;
+    render();
+  }
+});
+el('tenureMonths').addEventListener('blur', () => {
+  const res = evaluate(draftState);
+  if (res.ok) {
+    draftState = { ...draftState, tenureYears: String(res.config.tenureYears), tenureMonths: String(res.config.tenureMonths) };
+    el('tenureYears').value = draftState.tenureYears;
+    el('tenureMonths').value = draftState.tenureMonths;
+  }
 });
 el('monthsDown').onclick = () => {
-  if (state.tenureMonths > 0) updateState({ tenureMonths: state.tenureMonths - 1 });
-  else if (state.tenureYears > 0) updateState({ tenureYears: state.tenureYears - 1, tenureMonths: 11 });
+  const y = numericBase('tenureYears', 0);
+  const m = numericBase('tenureMonths', 0);
+  if (m > 0) updateField('tenureMonths', m - 1, { normalize: true });
+  else if (y > 0) {
+    draftState = { ...draftState, tenureYears: String(y - 1), tenureMonths: '11' };
+    commitIfValid();
+    render();
+  }
 };
 el('monthsUp').onclick = () => {
-  if (state.tenureMonths < 11) updateState({ tenureMonths: state.tenureMonths + 1 });
-  else if (state.tenureYears < 50) updateState({ tenureYears: state.tenureYears + 1, tenureMonths: 0 });
+  const y = numericBase('tenureYears', 0);
+  const m = numericBase('tenureMonths', 0);
+  if (y * 12 + m >= 600) return;
+  updateField('tenureMonths', m + 1, { normalize: true });
 };
 
 for (const btn of document.querySelectorAll('.seg-btn[data-mult]')) {
-  btn.onclick = () => updateState({ multiplier: Number(btn.dataset.mult) });
+  btn.onclick = () => updateField('multiplier', btn.dataset.mult, { normalize: true });
 }
 
-el('leaveDays').addEventListener('input', () => {
-  const val = Number(el('leaveDays').value);
-  if (Number.isFinite(val)) updateState({ leaveDays: val });
+el('leaveDays').addEventListener('input', () => updateField('leaveDays', el('leaveDays').value));
+el('leaveDays').addEventListener('blur', () => {
+  const res = evaluate(draftState);
+  if (res.ok) el('leaveDays').value = String(res.config.leaveDays);
 });
-el('leaveDown').onclick = () => updateState({ leaveDays: Math.max(0, state.leaveDays - 1) });
-el('leaveUp').onclick = () => updateState({ leaveDays: Math.min(60, state.leaveDays + 1) });
+el('leaveDown').onclick = () => updateField('leaveDays', Math.max(0, numericBase('leaveDays', 0) - 1), { normalize: true });
+el('leaveUp').onclick = () => updateField('leaveDays', Math.min(60, numericBase('leaveDays', 0) + 1), { normalize: true });
 
-el('otherUph').addEventListener('input', () => {
-  const val = Number(el('otherUph').value);
-  if (Number.isFinite(val)) updateState({ otherUph: val });
+el('otherUph').addEventListener('input', () => updateField('otherUph', el('otherUph').value));
+el('otherUph').addEventListener('blur', () => {
+  const res = evaluate(draftState);
+  if (res.ok) el('otherUph').value = String(res.config.otherUph);
 });
-el('uphDown').onclick = () => updateState({ otherUph: Math.max(0, state.otherUph - 500000) });
-el('uphUp').onclick = () => updateState({ otherUph: state.otherUph + 500000 });
+el('uphDown').onclick = () => updateField('otherUph', Math.max(0, numericBase('otherUph', 0) - 500000), { normalize: true });
+el('uphUp').onclick = () => updateField('otherUph', Math.min(1000000000, numericBase('otherUph', 0) + 500000), { normalize: true });
 
 for (const btn of document.querySelectorAll('.rule-btn[data-uph-days]')) {
-  btn.onclick = () => updateState({ uphWorkdays: Number(btn.dataset.uphDays) });
+  btn.onclick = () => updateField('uphWorkdays', btn.dataset.uphDays, { normalize: true });
 }
 
 el('copySummary').onclick = async () => {
+  if (!lastValidResult || !lastValidResult.ok) return;
   const t = messages[currentLang()];
-  const res = computeSeverance(state);
+  const res = lastValidResult;
   const text = [
     `${t.appTitle} (${RELEASE})`,
-    `Wage: ${formatIDR(state.monthlyWage)} | Tenure: ${state.tenureYears}y ${state.tenureMonths}m | Reason: ${state.multiplier}x`,
+    `Wage: ${formatIDR(res.config.monthlyWage)} | Tenure: ${res.config.tenureYears}y ${res.config.tenureMonths}m | Reason: ${res.config.multiplier}x`,
     `UP: ${formatIDR(res.uangPesangon)} (${res.upEffectiveMonths} mo)`,
     `UPMK: ${formatIDR(res.upmk)} (${res.upmkBaseMonths} mo)`,
-    `UPH: ${formatIDR(res.uph)} (${state.leaveDays}/${state.uphWorkdays} mo + ${formatIDR(state.otherUph)})`,
+    `UPH: ${formatIDR(res.uph)} (${res.config.leaveDays}/${res.config.uphWorkdays} mo + ${formatIDR(res.config.otherUph)})`,
     `Gross: ${formatIDR(res.grossTotal)}`,
     `Final PPh 21: ${formatIDR(res.pph21.totalTax)}`,
     `Net Take-Home: ${formatIDR(res.netTotal)}`
@@ -406,16 +502,19 @@ el('copySummary').onclick = async () => {
 };
 
 el('resetBtn').onclick = () => {
-  lastUndoSnapshot = { ...state };
-  updateState(DEFAULT_STATE);
+  lastUndoSnapshot = { ...draftState };
+  draftState = { ...DEFAULT_STATE };
+  commitIfValid();
+  render();
   showToast(messages[currentLang()].resetDone, { canUndo: true, durationMs: 3600 });
 };
 
 el('undoBtn').onclick = () => {
   if (!lastUndoSnapshot) return;
-  const restore = lastUndoSnapshot;
+  draftState = { ...lastUndoSnapshot };
   lastUndoSnapshot = null;
-  updateState(restore);
+  commitIfValid();
+  render();
   showToast(messages[currentLang()].restored);
 };
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-region="ID" lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,7 +9,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="ID Pesangon & UPMK Calc">
   <meta property="og:description" content="Calculate Indonesia PP 35/2021 severance (Uang Pesangon, UPMK, UPH) and final PPh 21 tax 100% offline.">
-  <title>ID Pesangon &amp; UPMK Calc</title>
+  <title>ID Pesangon &amp; UPMK</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -29,7 +31,7 @@
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">ID Pesangon &amp; UPMK Calc</strong>
+          <strong id="appTitle">ID Pesangon &amp; UPMK</strong>
           <span class="region-badge" data-text="regionBadge">ID Only</span>
         </div>
         <span class="ver-wrap" dir="ltr">
@@ -39,201 +41,214 @@
         </span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span class="label" data-text="heroLabel">Est. Net Take-Home (after PPh 21)</span>
-        <span id="statusPill" class="status-pill" data-status="zero">0% PPh 21</span>
-      </div>
-      <div class="hero-metric">
-        <output id="netTotalValue" dir="ltr">Rp 0</output>
-        <span id="heroSubMetric" class="sub-metric" dir="ltr"></span>
-      </div>
-      <div class="hero-foot">
-        <span class="muted" data-text="taxTotalLabel">Final PPh 21 Tax</span>
-        <strong id="taxTotalValue" class="num" dir="ltr">Rp 0</strong>
-      </div>
-    </section>
+    <div id="reviewBanner" class="review-banner" role="note" hidden>
+      <span class="review-dot" aria-hidden="true"></span>
+      <span data-text="reviewDueBanner"></span>
+    </div>
 
-    <section class="card controls-card">
-      <div class="field">
-        <div class="field-head">
-          <label for="wage" class="label" data-text="wageLabel">Monthly wage (Base + Fixed Allowance, IDR)</label>
-          <small id="wageDisplay" class="muted num" dir="ltr"></small>
-        </div>
-        <div class="stepper">
-          <button id="wageDown" type="button" aria-label="-500,000">−500k</button>
-          <input id="wage" type="number" inputmode="numeric" min="0" max="1000000000" step="100000" value="8000000">
-          <button id="wageUp" type="button" aria-label="+500,000">+500k</button>
-        </div>
-        <div class="pill-row" role="group" aria-label="Wage presets">
-          <button type="button" class="pill-sm" data-wage="5000000">5M</button>
-          <button type="button" class="pill-sm" data-wage="8000000">8M</button>
-          <button type="button" class="pill-sm" data-wage="12000000">12M</button>
-          <button type="button" class="pill-sm" data-wage="20000000">20M</button>
-          <button type="button" class="pill-sm" data-wage="35000000">35M</button>
-        </div>
-      </div>
-
-      <div class="num-grid">
+    <div class="workbench">
+      <section class="card controls-card">
         <div class="field">
-          <label for="tenureYears" class="label" data-text="tenureYearsLabel">Tenure — Years</label>
+          <div class="field-head">
+            <label for="wage" class="label" data-text="wageLabel">Monthly wage (Base + Fixed Allowance, IDR)</label>
+            <small id="wageDisplay" class="muted num" dir="ltr"></small>
+          </div>
           <div class="stepper">
-            <button id="yearsDown" type="button" aria-label="-1 year">−1</button>
-            <input id="tenureYears" type="number" inputmode="numeric" min="0" max="50" step="1" value="6">
-            <button id="yearsUp" type="button" aria-label="+1 year">+1</button>
+            <button id="wageDown" type="button" aria-label="-500,000">−500k</button>
+            <input id="wage" size="1" type="number" inputmode="numeric" min="0" max="1000000000" step="100000" value="8000000">
+            <button id="wageUp" type="button" aria-label="+500,000">+500k</button>
+          </div>
+          <div class="pill-row" role="group" aria-label="Wage presets">
+            <button type="button" class="pill-sm" data-wage="5000000">5M</button>
+            <button type="button" class="pill-sm" data-wage="8000000">8M</button>
+            <button type="button" class="pill-sm" data-wage="12000000">12M</button>
+            <button type="button" class="pill-sm" data-wage="20000000">20M</button>
+            <button type="button" class="pill-sm" data-wage="35000000">35M</button>
           </div>
         </div>
-        <div class="field">
-          <label for="tenureMonths" class="label" data-text="tenureMonthsLabel">Tenure — Extra months</label>
-          <div class="stepper">
-            <button id="monthsDown" type="button" aria-label="-1 month">−1</button>
-            <input id="tenureMonths" type="number" inputmode="numeric" min="0" max="11" step="1" value="0">
-            <button id="monthsUp" type="button" aria-label="+1 month">+1</button>
+
+        <div class="num-grid">
+          <div class="field">
+            <label for="tenureYears" class="label" data-text="tenureYearsLabel">Tenure — Years</label>
+            <div class="stepper">
+              <button id="yearsDown" type="button" aria-label="-1 year">−1</button>
+              <input id="tenureYears" size="1" type="number" inputmode="numeric" min="0" max="50" step="1" value="6">
+              <button id="yearsUp" type="button" aria-label="+1 year">+1</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-head">
+              <label for="tenureMonths" class="label" data-text="tenureMonthsLabel">Tenure — Extra months</label>
+              <small id="tenureHint" class="muted" dir="ltr" data-text="tenureRolloverHint">12 m = 1 y · ≤ 50 y</small>
+            </div>
+            <div class="stepper">
+              <button id="monthsDown" type="button" aria-label="-1 month">−1</button>
+              <input id="tenureMonths" size="1" type="number" inputmode="numeric" min="0" max="600" step="1" value="0">
+              <button id="monthsUp" type="button" aria-label="+1 month">+1</button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="field">
-        <div class="field-head">
-          <span class="label" data-text="reasonLabel">PHK Reason Multiplier (PP 35/2021)</span>
-          <small id="tierSummary" class="muted num" dir="ltr"></small>
-        </div>
-        <div class="mult-grid" role="group">
-          <button type="button" class="seg-btn" data-mult="0.5">
-            <strong>0.5×</strong>
-            <small data-text="mult050">Loss / Bankruptcy / SP3</small>
-          </button>
-          <button type="button" class="seg-btn" data-mult="0.75">
-            <strong>0.75×</strong>
-            <small data-text="mult075">Force Majeure (Open)</small>
-          </button>
-          <button type="button" class="seg-btn" data-mult="1">
-            <strong>1×</strong>
-            <small data-text="mult100">Efficiency / Merger</small>
-          </button>
-          <button type="button" class="seg-btn" data-mult="1.75">
-            <strong>1.75×</strong>
-            <small data-text="mult175">Retirement (Pensiun)</small>
-          </button>
-          <button type="button" class="seg-btn" data-mult="2">
-            <strong>2×</strong>
-            <small data-text="mult200">Illness &gt;12m / Death</small>
-          </button>
-        </div>
-      </div>
-
-      <div class="num-grid">
         <div class="field">
-          <label for="leaveDays" class="label" data-text="leaveDaysLabel">UPH — Unused annual leave (days)</label>
-          <div class="stepper">
-            <button id="leaveDown" type="button" aria-label="-1 day">−1</button>
-            <input id="leaveDays" type="number" inputmode="numeric" min="0" max="60" step="1" value="6">
-            <button id="leaveUp" type="button" aria-label="+1 day">+1</button>
+          <div class="field-head">
+            <span class="label" data-text="reasonLabel">PHK Reason Multiplier (PP 35/2021)</span>
+            <small id="tierSummary" class="muted num" dir="ltr"></small>
+          </div>
+          <div class="mult-grid" role="group">
+            <button type="button" class="seg-btn" data-mult="0.5">
+              <strong>0.5×</strong>
+              <small data-text="mult050">Loss / Bankruptcy / SP3</small>
+            </button>
+            <button type="button" class="seg-btn" data-mult="0.75">
+              <strong>0.75×</strong>
+              <small data-text="mult075">Force Majeure (Open)</small>
+            </button>
+            <button type="button" class="seg-btn" data-mult="1">
+              <strong>1×</strong>
+              <small data-text="mult100">Efficiency / Merger</small>
+            </button>
+            <button type="button" class="seg-btn" data-mult="1.75">
+              <strong>1.75×</strong>
+              <small data-text="mult175">Retirement (Pensiun)</small>
+            </button>
+            <button type="button" class="seg-btn" data-mult="2">
+              <strong>2×</strong>
+              <small data-text="mult200">Illness &gt;12m / Death</small>
+            </button>
           </div>
         </div>
-        <div class="field">
-          <label for="otherUph" class="label" data-text="otherUphLabel">UPH — Other rights (IDR)</label>
-          <div class="stepper">
-            <button id="uphDown" type="button" aria-label="-500,000">−500k</button>
-            <input id="otherUph" type="number" inputmode="numeric" min="0" max="1000000000" step="100000" value="0">
-            <button id="uphUp" type="button" aria-label="+500,000">+500k</button>
+
+        <div class="num-grid">
+          <div class="field">
+            <label for="leaveDays" class="label" data-text="leaveDaysLabel">UPH — Unused leave (days)</label>
+            <div class="stepper">
+              <button id="leaveDown" type="button" aria-label="-1 day">−1</button>
+              <input id="leaveDays" size="1" type="number" inputmode="numeric" min="0" max="60" step="1" value="6">
+              <button id="leaveUp" type="button" aria-label="+1 day">+1</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="otherUph" class="label" data-text="otherUphLabel">UPH — Other rights (IDR)</label>
+            <div class="stepper">
+              <button id="uphDown" type="button" aria-label="-500,000">−500k</button>
+              <input id="otherUph" size="1" type="number" inputmode="numeric" min="0" max="1000000000" step="100000" value="0">
+              <button id="uphUp" type="button" aria-label="+500,000">+500k</button>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <section class="card chart-card">
-      <div class="chart-head">
-        <h2 class="chart-title" data-text="chartTitle">Gross Breakdown &amp; Final PPh 21</h2>
-        <div class="legend" dir="ltr">
-          <span class="leg-item"><i class="swatch swatch-up"></i><span data-text="legendUp">Pesangon</span></span>
-          <span class="leg-item"><i class="swatch swatch-upmk"></i><span data-text="legendUpmk">UPMK</span></span>
-          <span class="leg-item"><i class="swatch swatch-uph"></i><span data-text="legendUph">UPH</span></span>
-          <span class="leg-item"><i class="swatch swatch-tax"></i><span data-text="legendTax">PPh 21</span></span>
-        </div>
-      </div>
+        <p id="inputError" class="input-error" role="alert" hidden data-text="invalidInputMsg"></p>
+      </section>
 
-      <div class="svg-wrap">
-        <svg id="breakdownSvg" viewBox="0 0 640 86" role="img" aria-label="Severance breakdown chart"></svg>
-      </div>
+      <div class="result-stack">
+        <section class="card hero-card" aria-live="polite">
+          <div class="hero-head">
+            <span class="label" data-text="heroLabel">Est. Net Take-Home (after PPh 21)</span>
+            <span id="statusPill" class="status-pill" data-status="zero">0% PPh 21</span>
+          </div>
+          <div class="hero-metric">
+            <output id="netTotalValue" dir="ltr" data-derived-output="true">Rp 0</output>
+            <span id="heroSubMetric" class="sub-metric" dir="ltr" data-derived-output="true"></span>
+          </div>
+          <div class="hero-foot">
+            <span class="muted" data-text="taxTotalLabel">Final PPh 21 Tax</span>
+            <strong id="taxTotalValue" class="num" dir="ltr" data-derived-output="true">Rp 0</strong>
+          </div>
+        </section>
 
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span data-text="bdUp">Uang Pesangon (UP)</span>
-          <strong id="bdUp" class="num" dir="ltr">Rp 0</strong>
-          <small id="bdUpSub" class="muted num" dir="ltr"></small>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdUpmk">Service Award (UPMK)</span>
-          <strong id="bdUpmk" class="num" dir="ltr">Rp 0</strong>
-          <small id="bdUpmkSub" class="muted num" dir="ltr"></small>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdUph">Rights Comp. (UPH)</span>
-          <strong id="bdUph" class="num" dir="ltr">Rp 0</strong>
-          <small id="bdUphSub" class="muted num" dir="ltr"></small>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdTax">Final PPh 21</span>
-          <strong id="bdTax" class="num danger-text" dir="ltr">Rp 0</strong>
-          <small id="bdTaxSub" class="muted num" dir="ltr"></small>
-        </div>
-      </div>
+        <section class="card chart-card">
+          <div class="chart-head">
+            <h2 class="chart-title" data-text="chartTitle">Gross Breakdown &amp; Final PPh 21</h2>
+            <div class="legend" dir="ltr">
+              <span class="leg-item"><i class="swatch swatch-up"></i><span data-text="legendUp">Pesangon</span></span>
+              <span class="leg-item"><i class="swatch swatch-upmk"></i><span data-text="legendUpmk">UPMK</span></span>
+              <span class="leg-item"><i class="swatch swatch-uph"></i><span data-text="legendUph">UPH</span></span>
+              <span class="leg-item"><i class="swatch swatch-tax"></i><span data-text="legendTax">PPh 21</span></span>
+            </div>
+          </div>
 
-      <div class="tax-table-wrap">
-        <h3 class="sub-title" data-text="taxTableTitle">Final PPh 21 Brackets (PP 68/2009)</h3>
-        <table class="tax-table">
-          <thead>
-            <tr>
-              <th data-text="thTier">Gross Bracket</th>
-              <th class="num-col" data-text="thRate">Rate</th>
-              <th class="num-col" data-text="thTaxable">Taxable Slice</th>
-              <th class="num-col" data-text="thTax">Tax</th>
-            </tr>
-          </thead>
-          <tbody id="taxRows">
-            <tr>
-              <td data-text="tier1">≤ Rp 50M</td>
-              <td class="num-col num" dir="ltr">0%</td>
-              <td id="tSlice0" class="num-col num" dir="ltr">Rp 0</td>
-              <td id="tTax0" class="num-col num" dir="ltr">Rp 0</td>
-            </tr>
-            <tr>
-              <td data-text="tier2">Rp 50M – 100M</td>
-              <td class="num-col num" dir="ltr">5%</td>
-              <td id="tSlice1" class="num-col num" dir="ltr">Rp 0</td>
-              <td id="tTax1" class="num-col num" dir="ltr">Rp 0</td>
-            </tr>
-            <tr>
-              <td data-text="tier3">Rp 100M – 500M</td>
-              <td class="num-col num" dir="ltr">15%</td>
-              <td id="tSlice2" class="num-col num" dir="ltr">Rp 0</td>
-              <td id="tTax2" class="num-col num" dir="ltr">Rp 0</td>
-            </tr>
-            <tr>
-              <td data-text="tier4">&gt; Rp 500M</td>
-              <td class="num-col num" dir="ltr">25%</td>
-              <td id="tSlice3" class="num-col num" dir="ltr">Rp 0</td>
-              <td id="tTax3" class="num-col num" dir="ltr">Rp 0</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+          <div class="svg-wrap">
+            <svg id="breakdownSvg" viewBox="0 0 640 82" role="img" aria-label="Severance breakdown chart"></svg>
+          </div>
 
-      <div class="action-row">
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+          <div class="breakdown-grid">
+            <div class="bd-cell">
+              <span data-text="bdUp">Uang Pesangon (UP)</span>
+              <strong id="bdUp" class="num" dir="ltr" data-derived-output="true">Rp 0</strong>
+              <small id="bdUpSub" class="muted num" dir="ltr" data-derived-output="true"></small>
+            </div>
+            <div class="bd-cell">
+              <span data-text="bdUpmk">Service Award (UPMK)</span>
+              <strong id="bdUpmk" class="num" dir="ltr" data-derived-output="true">Rp 0</strong>
+              <small id="bdUpmkSub" class="muted num" dir="ltr" data-derived-output="true"></small>
+            </div>
+            <div class="bd-cell">
+              <span data-text="bdUph">Rights Comp. (UPH)</span>
+              <strong id="bdUph" class="num" dir="ltr" data-derived-output="true">Rp 0</strong>
+              <small id="bdUphSub" class="muted num" dir="ltr" data-derived-output="true"></small>
+            </div>
+            <div class="bd-cell">
+              <span data-text="bdTax">Final PPh 21</span>
+              <strong id="bdTax" class="num danger-text" dir="ltr" data-derived-output="true">Rp 0</strong>
+              <small id="bdTaxSub" class="muted num" dir="ltr" data-derived-output="true"></small>
+            </div>
+          </div>
+
+          <div class="tax-table-wrap">
+            <h3 class="sub-title" data-text="taxTableTitle">Final PPh 21 Brackets (PP 68/2009)</h3>
+            <table class="tax-table">
+              <thead>
+                <tr>
+                  <th data-text="thTier">Gross Bracket</th>
+                  <th class="num-col" data-text="thRate">Rate</th>
+                  <th class="num-col" data-text="thTaxable">Taxable Slice</th>
+                  <th class="num-col" data-text="thTax">Tax</th>
+                </tr>
+              </thead>
+              <tbody id="taxRows">
+                <tr>
+                  <td data-text="tier1">≤ Rp 50M</td>
+                  <td class="num-col num" dir="ltr">0%</td>
+                  <td id="tSlice0" class="num-col num" dir="ltr" data-derived-output="true">Rp 0</td>
+                  <td id="tTax0" class="num-col num" dir="ltr" data-derived-output="true">Rp 0</td>
+                </tr>
+                <tr>
+                  <td data-text="tier2">Rp 50M – 100M</td>
+                  <td class="num-col num" dir="ltr">5%</td>
+                  <td id="tSlice1" class="num-col num" dir="ltr" data-derived-output="true">Rp 0</td>
+                  <td id="tTax1" class="num-col num" dir="ltr" data-derived-output="true">Rp 0</td>
+                </tr>
+                <tr>
+                  <td data-text="tier3">Rp 100M – 500M</td>
+                  <td class="num-col num" dir="ltr">15%</td>
+                  <td id="tSlice2" class="num-col num" dir="ltr" data-derived-output="true">Rp 0</td>
+                  <td id="tTax2" class="num-col num" dir="ltr" data-derived-output="true">Rp 0</td>
+                </tr>
+                <tr>
+                  <td data-text="tier4">&gt; Rp 500M</td>
+                  <td class="num-col num" dir="ltr">25%</td>
+                  <td id="tSlice3" class="num-col num" dir="ltr" data-derived-output="true">Rp 0</td>
+                  <td id="tTax3" class="num-col num" dir="ltr" data-derived-output="true">Rp 0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="action-row">
+            <button id="copySummary" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-text="copySummary">Copy summary</span>
+            </button>
+            <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+          </div>
+          <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+        </section>
       </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
-    </section>
+    </div>
   </main>
 
   <dialog aria-labelledby="guide">
@@ -241,6 +256,7 @@
       <h2 id="guide" data-text="help">Help &amp; Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <select id="language" aria-label="Language"></select>
 
     <button id="share" type="button" class="share-btn">
       <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/></svg>
@@ -259,6 +275,7 @@
     <section class="help-section">
       <h3 data-text="regionHeading">Applicable Region &amp; Legal Basis</h3>
       <p data-text="regionNotice"></p>
+      <p class="muted law-meta-line" data-text="lawBasisMeta"></p>
     </section>
 
     <!-- web:install -->

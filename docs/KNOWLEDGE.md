@@ -1,6 +1,6 @@
 # id-pesangon 專案知識庫
 
-> 最後壓縮日期：2026-12-27
+> 最後壓縮日期：2027-01-01
 > 本檔為 `id-pesangon` 專案專屬知識（純標準 Markdown、隨專案 Git 保存，換任何 AI 皆可無痛接手；壓縮後建議 ≤ 150 行）。完整規則見 `../webapp-kit/docs/KNOWLEDGE.md`。
 
 ## ⚠️ 待裁決衝突／待確認是否過時
@@ -30,6 +30,11 @@
 ### 關鍵決策
 - `2026-12-27`｜UPH 未休假換算基數（1/21 vs 1/25）收進「？」設定區｜印尼 5 天制企業常用 21 個工作日、6 天制用 25 個工作日換算日薪；主畫面保持 80/20 簡潔只輸入天數與其他 UPH 金額，將 21/25 切換按鈕收進「？」說明彈窗並持久化至 `localStorage`。
 - `2026-12-27`｜純內聯 SVG 堆疊長條圖｜無任何外部圖表依賴，零網路與 `file://` 離線單檔皆即時重繪 UP / UPMK / UPH 構成與 PPh 21 扣稅佔比。
+- `2027-01-01`｜A 軌同位取代改採 `calculator-kit` 單一引擎（`v003`）｜`calc.js` 改為 `calc-kit.js`＋`calc-descriptor.js` 薄層（保留 `LAW_META` 與舊函式介面），`lookup.range` 回傳字串值需經 `math.add(..., { int: "0" })` 轉 `BigInt` 以通過 `R230` 邊界型別嚴格核對；儲存改用 `createRevisionSafeStorage` 無損遷移 `id-pesangon.state.v1` → `v2` 並同步鏡射保回退。
+
+### 踩坑解法
+- `2027-01-01`｜`ID-PP68-EXACT-50M-ROUNDING-EDGE`（50,000,009 IDR 邊界突變）｜整億／整千萬級距算例容易把 `49,999,999` 的 1 盾偏差四捨五入掩蓋；補 `50,000,009`（`9×5%=0.45→0`）Oracle 後，`M10` 1 盾偏移即刻變紅攔截。
+- `2027-01-01`｜桌機單屏零捲動＋手機 Hero 置頂｜利用 `.result-stack { display: contents; }` 搭配 CSS `order` 在手機將 Hero 淨領金額提前至首屏（header `44px`），桌機 `≥960px` 還原雙欄一屏 `1280×800` 零捲動；`offline.html` 外部連結白名單僅放行 `#moreApps` 與 `#feedback`，官方條文來源改以純文字顯示於說明彈窗。
 
 ## 📥 第四層：近期討論收件區（待壓縮）
 
